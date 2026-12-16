@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Compass } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { IslandIconBadge } from "@/components/IslandIconBadge";
+import { SubIslandExperience } from "@/components/SubIslandExperience";
 import { CENTER_HUB, ISLAND_ZONES, getIslandBySlug } from "@/data/islands";
+import { SUB_ISLANDS } from "@/data/subIslands";
 
 export function generateStaticParams() {
   return [...ISLAND_ZONES, CENTER_HUB].map((island) => ({
@@ -17,6 +19,19 @@ export default async function IslandDestinationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const subIsland = SUB_ISLANDS[slug];
+
+  if (subIsland) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#eaf4fe] text-[#0b192c] md:h-dvh md:overflow-hidden">
+        <Navbar activeNavId="explore" />
+        <main className="min-h-0 flex-1 overflow-hidden">
+          <SubIslandExperience config={subIsland} />
+        </main>
+      </div>
+    );
+  }
+
   const island = getIslandBySlug(slug);
 
   if (!island) {
@@ -38,7 +53,6 @@ export default async function IslandDestinationPage({
           <span>Back to SD Explore Campus</span>
         </Link>
 
-        {/* Island Destination Header Card */}
         <section className="mt-7 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-7 shadow-[0_20px_50px_-15px_rgba(11,25,44,0.1)] sm:p-10">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="max-w-2xl">
@@ -69,10 +83,12 @@ export default async function IslandDestinationPage({
             <div className="shrink-0 rounded-2xl border border-[#0d7377]/15 bg-[#f4fbfb] p-5 md:w-72">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0d7377]">
                 <Compass className="h-4 w-4" />
-                Island Screen Ready
+                Ready for Island Screen
               </div>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                This destination route (<code className="rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-[#0b192c]">/explore/{island.slug}</code>) is wired and ready for your custom island screen layout.
+                Drop the screenshot for{" "}
+                <span className="font-semibold text-[#0b192c]">{island.fullTitle}</span>{" "}
+                to activate its full interactive 3D sub-island view.
               </p>
             </div>
           </div>
@@ -97,30 +113,39 @@ export default async function IslandDestinationPage({
           </div>
         </section>
 
-        {/* Quick Switcher to Other Islands */}
         <section className="mt-10">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
             Jump to Another Campus Island
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {otherIslands.map((other) => (
-              <Link
-                key={other.id}
-                href={`/explore/${other.slug}`}
-                className="group flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0d7377]/35 hover:shadow-md"
-              >
-                <IslandIconBadge type={other.iconType} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-[#0b192c] group-hover:text-[#0d7377]">
-                    {other.fullTitle}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">
-                    {other.buildingName}
-                  </p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#0d7377] transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            ))}
+            {otherIslands.map((other) => {
+              const hasFullScreen = Boolean(SUB_ISLANDS[other.slug]);
+              return (
+                <Link
+                  key={other.id}
+                  href={`/explore/${other.slug}`}
+                  className="group flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0d7377]/35 hover:shadow-md"
+                >
+                  <IslandIconBadge type={other.iconType} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate text-sm font-bold text-[#0b192c] group-hover:text-[#0d7377]">
+                        {other.fullTitle}
+                      </p>
+                      {hasFullScreen && (
+                        <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-[#0d7377]">
+                          3D
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate text-xs text-slate-500">
+                      {other.buildingName}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#0d7377] transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              );
+            })}
           </div>
         </section>
       </main>

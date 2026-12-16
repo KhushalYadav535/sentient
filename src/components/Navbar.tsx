@@ -78,9 +78,9 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
     <>
       <header
         ref={navRef}
-        className="sticky top-0 z-40 w-full border-b border-slate-200/75 bg-white/92 backdrop-blur-xl shadow-[0_1px_12px_rgba(11,25,44,0.04)]"
+        className="sticky top-0 z-40 w-full shrink-0 border-b border-white/80 bg-white/88 shadow-[0_4px_24px_-8px_rgba(11,25,44,0.08)] backdrop-blur-2xl"
       >
-        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-[56px] max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-9">
           {/* Left: Brand Logo */}
           <Link
             href="/"
@@ -116,7 +116,7 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
                         setOpenDropdown(isOpen ? null : item.id)
                       }
                       aria-expanded={isOpen}
-                      className={`inline-flex h-[60px] items-center gap-1.5 text-[14.5px] font-medium transition-colors ${
+                      className={`inline-flex h-[56px] items-center gap-1.5 text-[14px] font-medium transition-colors ${
                         isActive || isOpen
                           ? "text-[#0d7377]"
                           : "text-[#1e293b] hover:text-[#0d7377]"
@@ -140,9 +140,21 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
                               onClick={() => setOpenDropdown(null)}
                               className="group flex flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-[#f0fafa]"
                             >
-                              <span className="flex items-center justify-between text-[13.5px] font-semibold text-[#0b192c] group-hover:text-[#0d7377]">
-                                {sub.title}
-                                <ArrowRight className="h-3.5 w-3.5 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                              <span className="flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#0b192c] group-hover:text-[#0d7377]">
+                                <span className="flex items-center gap-2 truncate">
+                                  <span className="truncate">{sub.title}</span>
+                                  {[
+                                    "/explore/i-have-an-idea",
+                                    "/explore/grow-my-business",
+                                    "/explore/too-much-time-wasted",
+                                    "/explore/better-control-of-business",
+                                  ].includes(sub.href) && (
+                                    <span className="shrink-0 rounded-full bg-teal-50 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-[#0d7377] ring-1 ring-teal-200/70">
+                                      3D
+                                    </span>
+                                  )}
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
                               </span>
                               <span className="text-[12px] leading-snug text-slate-500">
                                 {sub.description}
@@ -160,7 +172,7 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className={`relative inline-flex h-[60px] items-center text-[14.5px] font-medium transition-colors ${
+                  className={`relative inline-flex h-[56px] items-center text-[14px] font-medium transition-colors ${
                     isActive
                       ? "font-semibold text-[#0d7377]"
                       : "text-[#1e293b] hover:text-[#0d7377]"
@@ -170,7 +182,7 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#0d7377]"
+                      className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#0d7377] via-[#14b8a6] to-[#0d7377] shadow-[0_0_8px_rgba(20,184,166,0.5)]"
                     />
                   )}
                 </Link>
@@ -192,10 +204,10 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
             <button
               type="button"
               onClick={() => setTalkOpen(true)}
-              className="hidden items-center gap-2 rounded-lg bg-[#0d6e71] px-4 py-2 text-[13.5px] font-semibold text-white shadow-sm transition-all hover:bg-[#095557] hover:shadow-md active:scale-[0.98] sm:inline-flex"
+              className="group hidden items-center gap-2 rounded-lg bg-gradient-to-r from-[#0d6e71] to-[#0f8588] px-4 py-1.5 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-4px_rgba(13,115,119,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:from-[#09595c] hover:to-[#0c7174] hover:shadow-[0_10px_24px_-4px_rgba(13,115,119,0.55)] active:scale-[0.98] sm:inline-flex"
             >
               <span>Talk to SD</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.2} />
             </button>
 
             {/* Mobile menu toggle */}
