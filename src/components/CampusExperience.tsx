@@ -97,154 +97,265 @@ export function CampusExperience() {
       className="relative h-full w-full overflow-hidden bg-[#dff0fc]"
     >
       {/* =====================================================================
-          DESKTOP & TABLET — 100% FULL-SCREEN EDGE-TO-EDGE ZERO-SCROLL STAGE
+          DESKTOP & TABLET — TRUE 16:9 ZERO-STRETCH FULL-SCREEN COVER STAGE
+          • 0% image distortion (always locked to natural 16:9 ratio!)
+          • 100% edge-to-edge full viewport (no side bars, no scrollbars!)
+          • All pills & hitboxes stay locked inside the exact 16:9 stage!
          ===================================================================== */}
       <div
-        ref={stageRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={
-          {
-            containerType: "size",
-            "--cam-x": "0",
-            "--cam-y": "0",
-            perspective: "1800px",
-          } as React.CSSProperties
-        }
+        style={{ containerType: "size" }}
         className="relative hidden h-full w-full overflow-hidden select-none md:block"
       >
-        {/* 3D Camera Motion & Zoom Layer (fills 100% width x 100% height edge-to-edge!) */}
         <div
-          ref={motionLayerRef}
-          className="relative h-full w-full will-change-transform"
-          style={{
-            transformOrigin: selectedIsland
-              ? selectedIsland.zoomOrigin
-              : "50% 50%",
-            transition: selectedIsland
-              ? "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)"
-              : "none",
-            transform: selectedIsland
-              ? "scale(1.42)"
-              : prefersReducedMotion
-                ? "scale(1.01)"
-                : "scale(1.022) rotateX(calc(var(--cam-y) * -0.75deg)) rotateY(calc(var(--cam-x) * 1.0deg)) translate3d(calc(var(--cam-x) * -5px), calc(var(--cam-y) * -3.5px), 0)",
-          }}
+          ref={stageRef}
+          style={
+            {
+              containerType: "inline-size",
+              width: "max(100cqw, calc(100cqh * 16 / 9))",
+              height: "max(100cqh, calc(100cqw * 9 / 16))",
+              left: "calc((100cqw - max(100cqw, calc(100cqh * 16 / 9))) / 2)",
+              top: "calc((100cqh - max(100cqh, calc(100cqw * 9 / 16))) * 0.58)",
+              "--cam-x": "0",
+              "--cam-y": "0",
+              perspective: "1800px",
+            } as React.CSSProperties
+          }
+          className="absolute"
         >
-          {/* High-Resolution 2688x1512 Campus Master — 100% Edge-to-Edge Full Screen */}
-          <img
-            src="/images/sd-campus-hd.webp"
-            alt="Sentient Digital 3D Interactive Campus Island"
-            draggable={false}
-            fetchPriority="high"
-            className="pointer-events-none h-full w-full object-fill"
-          />
-
-          {/* Live Atmospheric Canvas */}
-          <CampusAtmosphereCanvas
-            hoveredId={hoveredId}
-            islands={ISLAND_ZONES}
-            reducedMotion={prefersReducedMotion}
-          />
-
-          {/* Soft Top-Left Sky Readability Mist */}
+          {/* 3D Camera Motion & Zoom Layer */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[6]"
+            ref={motionLayerRef}
+            className="relative h-full w-full will-change-transform"
             style={{
-              background:
-                "radial-gradient(ellipse 42% 34% at 17% 17%, rgba(242, 249, 255, 0.42) 0%, rgba(242, 249, 255, 0.14) 58%, rgba(242, 249, 255, 0) 100%)",
+              transformOrigin: selectedIsland
+                ? selectedIsland.zoomOrigin
+                : "50% 50%",
+              transition: selectedIsland
+                ? "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)"
+                : "none",
+              transform: selectedIsland
+                ? "scale(1.42)"
+                : prefersReducedMotion
+                  ? "scale(1.01)"
+                  : "scale(1.018) rotateX(calc(var(--cam-y) * -0.7deg)) rotateY(calc(var(--cam-x) * 0.95deg)) translate3d(calc(var(--cam-x) * -5px), calc(var(--cam-y) * -3.5px), 0)",
             }}
-          />
-
-          {/* Animated SVG Pathway Connectors */}
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[8] h-full w-full"
           >
-            <defs>
-              <filter
-                id="sd-energy-glow"
-                x="-30%"
-                y="-30%"
-                width="160%"
-                height="160%"
-              >
-                <feGaussianBlur stdDeviation="0.45" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            <ellipse
-              cx="50"
-              cy="55.3"
-              rx="8.4"
-              ry="6.6"
-              fill="none"
-              stroke={
-                hoveredId === CENTER_HUB.id
-                  ? "rgba(20, 184, 166, 0.95)"
-                  : hoveredId
-                    ? "rgba(250, 204, 21, 0.65)"
-                    : "rgba(253, 224, 71, 0.25)"
-              }
-              strokeWidth={hoveredId === CENTER_HUB.id ? "0.45" : "0.22"}
-              className="transition-all duration-300"
+            {/* High-Resolution 2688x1512 Campus Master — TRUE 16:9, ZERO Stretch */}
+            <img
+              src="/images/sd-campus-hd.webp?v=2"
+              alt="Sentient Digital 3D Interactive Campus Island"
+              draggable={false}
+              fetchPriority="high"
+              className="pointer-events-none h-full w-full object-cover"
             />
 
-            {ISLAND_ZONES.map((island) => {
-              const isActive = hoveredId === island.id;
-              const strokeColor =
-                island.accentTone === "teal" ? "#14b8a6" : "#f59e0b";
+            {/* Live Atmospheric Canvas */}
+            <CampusAtmosphereCanvas
+              hoveredId={hoveredId}
+              islands={ISLAND_ZONES}
+              reducedMotion={prefersReducedMotion}
+            />
 
-              return (
-                <g key={island.id}>
-                  <path
-                    d={island.pathFromCenter}
-                    fill="none"
-                    stroke={strokeColor}
-                    strokeOpacity={isActive ? 0.34 : 0}
-                    strokeWidth="0.95"
-                    strokeLinecap="round"
-                    className="transition-opacity duration-300"
-                  />
-                  {isActive && (
+            {/* Animated SVG Pathway Connectors */}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[8] h-full w-full"
+            >
+              <defs>
+                <filter
+                  id="sd-energy-glow"
+                  x="-30%"
+                  y="-30%"
+                  width="160%"
+                  height="160%"
+                >
+                  <feGaussianBlur stdDeviation="0.45" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <ellipse
+                cx="50"
+                cy="55.3"
+                rx="8.4"
+                ry="6.6"
+                fill="none"
+                stroke={
+                  hoveredId === CENTER_HUB.id
+                    ? "rgba(20, 184, 166, 0.95)"
+                    : hoveredId
+                      ? "rgba(250, 204, 21, 0.65)"
+                      : "rgba(253, 224, 71, 0.25)"
+                }
+                strokeWidth={hoveredId === CENTER_HUB.id ? "0.45" : "0.22"}
+                className="transition-all duration-300"
+              />
+
+              {ISLAND_ZONES.map((island) => {
+                const isActive = hoveredId === island.id;
+                const strokeColor =
+                  island.accentTone === "teal" ? "#14b8a6" : "#f59e0b";
+
+                return (
+                  <g key={island.id}>
                     <path
                       d={island.pathFromCenter}
                       fill="none"
                       stroke={strokeColor}
-                      strokeWidth="0.42"
-                      strokeDasharray="1.9 1.4"
+                      strokeOpacity={isActive ? 0.34 : 0}
+                      strokeWidth="0.95"
                       strokeLinecap="round"
-                      filter="url(#sd-energy-glow)"
-                      className="sd-path-flow"
+                      className="transition-opacity duration-300"
                     />
-                  )}
-                </g>
+                    {isActive && (
+                      <path
+                        d={island.pathFromCenter}
+                        fill="none"
+                        stroke={strokeColor}
+                        strokeWidth="0.42"
+                        strokeDasharray="1.9 1.4"
+                        strokeLinecap="round"
+                        filter="url(#sd-energy-glow)"
+                        className="sd-path-flow"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Clickable 3D Building Hitboxes */}
+            {ISLAND_ZONES.map((island) => {
+              const isActive = hoveredId === island.id;
+              const auraColor =
+                island.accentTone === "teal"
+                  ? "rgba(20, 184, 166, 0.24)"
+                  : "rgba(250, 204, 21, 0.26)";
+              const ringColor =
+                island.accentTone === "teal"
+                  ? "rgba(20, 184, 166, 0.58)"
+                  : "rgba(245, 158, 11, 0.58)";
+
+              return (
+                <button
+                  key={`hitbox-${island.id}`}
+                  type="button"
+                  onClick={() => handleIslandSelect(island)}
+                  onMouseEnter={() => setHoveredId(island.id)}
+                  onMouseLeave={() =>
+                    setHoveredId((curr) => (curr === island.id ? null : curr))
+                  }
+                  onFocus={() => setHoveredId(island.id)}
+                  onBlur={() =>
+                    setHoveredId((curr) => (curr === island.id ? null : curr))
+                  }
+                  aria-label={`${island.fullTitle} — ${island.buildingName}`}
+                  style={{
+                    left: `${island.buildingBox.x}%`,
+                    top: `${island.buildingBox.y}%`,
+                    width: `${island.buildingBox.width}%`,
+                    height: `${island.buildingBox.height}%`,
+                    borderRadius: island.buildingBox.borderRadius ?? "36%",
+                    background: isActive
+                      ? `radial-gradient(ellipse at 50% 54%, ${auraColor} 0%, rgba(255,255,255,0.03) 62%, transparent 100%)`
+                      : "transparent",
+                    boxShadow: isActive
+                      ? `inset 0 0 28px ${auraColor}, 0 0 0 1.25px ${ringColor}`
+                      : "none",
+                  }}
+                  className="group absolute z-10 cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377]"
+                >
+                  <span className="sr-only">{island.fullTitle}</span>
+                </button>
               );
             })}
-          </svg>
 
-          {/* Clickable 3D Building Hitboxes */}
+            {/* Clickable Center "SD Explore" Monument Hub */}
+            <button
+              type="button"
+              onClick={() => handleIslandSelect(CENTER_HUB)}
+              onMouseEnter={() => setHoveredId(CENTER_HUB.id)}
+              onMouseLeave={() =>
+                setHoveredId((curr) => (curr === CENTER_HUB.id ? null : curr))
+              }
+              onFocus={() => setHoveredId(CENTER_HUB.id)}
+              onBlur={() =>
+                setHoveredId((curr) => (curr === CENTER_HUB.id ? null : curr))
+              }
+              aria-label="SD Explore Central Hub"
+              style={{
+                left: `${CENTER_HUB.buildingBox.x}%`,
+                top: `${CENTER_HUB.buildingBox.y}%`,
+                width: `${CENTER_HUB.buildingBox.width}%`,
+                height: `${CENTER_HUB.buildingBox.height}%`,
+                borderRadius: "50%",
+                background:
+                  hoveredId === CENTER_HUB.id
+                    ? "radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 72%)"
+                    : "transparent",
+              }}
+              className="group absolute z-10 cursor-pointer transition-all duration-300 focus:outline-none"
+            >
+              {hoveredId === CENTER_HUB.id && (
+                <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/95 bg-white/95 px-3.5 py-1 text-[11.5px] font-bold text-[#0d7377] shadow-[0_8px_24px_rgba(11,25,44,0.18)] backdrop-blur-md">
+                  SD Explore Hub • View All →
+                </span>
+              )}
+            </button>
+
+            {/* Architectural Hover Callout Over Building */}
+            {ISLAND_ZONES.map((island) => {
+              const isActive = hoveredId === island.id;
+              const ringStroke =
+                island.accentTone === "teal"
+                  ? "border-[#14b8a6]/80 bg-[#14b8a6]/15"
+                  : "border-[#f59e0b]/80 bg-[#f59e0b]/15";
+
+              return (
+                <div
+                  key={`arch-pin-${island.id}`}
+                  aria-hidden="true"
+                  style={{
+                    left: `${island.beaconPoint.x}%`,
+                    top: `${island.beaconPoint.y}%`,
+                  }}
+                  className={`pointer-events-none absolute z-[15] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                    isActive ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                  }`}
+                >
+                  <span
+                    className={`sd-beacon-ring absolute -inset-3 rounded-full border ${ringStroke}`}
+                  />
+                  <span className="relative flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/95 bg-white/96 px-2.5 py-1 text-[11px] font-bold text-[#0b192c] shadow-[0_10px_28px_rgba(11,25,44,0.22)] backdrop-blur-md">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        island.accentTone === "teal"
+                          ? "bg-[#0d9488]"
+                          : "bg-[#d97706]"
+                      }`}
+                    />
+                    {island.buildingName}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 6 Luxury Floating Island Pill Cards (Locked to true 16:9 stage!) */}
           {ISLAND_ZONES.map((island) => {
             const isActive = hoveredId === island.id;
-            const auraColor =
-              island.accentTone === "teal"
-                ? "rgba(20, 184, 166, 0.24)"
-                : "rgba(250, 204, 21, 0.26)";
-            const ringColor =
-              island.accentTone === "teal"
-                ? "rgba(20, 184, 166, 0.58)"
-                : "rgba(245, 158, 11, 0.58)";
+            const isOtherHovered = hoveredId !== null && hoveredId !== island.id;
 
             return (
               <button
-                key={`hitbox-${island.id}`}
+                key={`pill-${island.id}`}
                 type="button"
                 onClick={() => handleIslandSelect(island)}
                 onMouseEnter={() => setHoveredId(island.id)}
@@ -255,185 +366,85 @@ export function CampusExperience() {
                 onBlur={() =>
                   setHoveredId((curr) => (curr === island.id ? null : curr))
                 }
-                aria-label={`${island.fullTitle} — ${island.buildingName}`}
                 style={{
-                  left: `${island.buildingBox.x}%`,
-                  top: `${island.buildingBox.y}%`,
-                  width: `${island.buildingBox.width}%`,
-                  height: `${island.buildingBox.height}%`,
-                  borderRadius: island.buildingBox.borderRadius ?? "36%",
-                  background: isActive
-                    ? `radial-gradient(ellipse at 50% 54%, ${auraColor} 0%, rgba(255,255,255,0.03) 62%, transparent 100%)`
-                    : "transparent",
-                  boxShadow: isActive
-                    ? `inset 0 0 28px ${auraColor}, 0 0 0 1.25px ${ringColor}`
-                    : "none",
+                  left: `${island.pillPosition.x}%`,
+                  top: `${island.pillPosition.y}%`,
+                  transform: prefersReducedMotion
+                    ? "translate(-50%, -50%)"
+                    : `translate(calc(-50% + var(--cam-x) * 4px), calc(-50% + var(--cam-y) * 2.5px)) ${
+                        isActive ? "scale(1.05) translateY(-2px)" : "scale(1)"
+                      }`,
                 }}
-                className="group absolute z-10 cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377]"
-              >
-                <span className="sr-only">{island.fullTitle}</span>
-              </button>
-            );
-          })}
-
-          {/* Clickable Center "SD Explore" Monument Hub */}
-          <button
-            type="button"
-            onClick={() => handleIslandSelect(CENTER_HUB)}
-            onMouseEnter={() => setHoveredId(CENTER_HUB.id)}
-            onMouseLeave={() =>
-              setHoveredId((curr) => (curr === CENTER_HUB.id ? null : curr))
-            }
-            onFocus={() => setHoveredId(CENTER_HUB.id)}
-            onBlur={() =>
-              setHoveredId((curr) => (curr === CENTER_HUB.id ? null : curr))
-            }
-            aria-label="SD Explore Central Hub"
-            style={{
-              left: `${CENTER_HUB.buildingBox.x}%`,
-              top: `${CENTER_HUB.buildingBox.y}%`,
-              width: `${CENTER_HUB.buildingBox.width}%`,
-              height: `${CENTER_HUB.buildingBox.height}%`,
-              borderRadius: "50%",
-              background:
-                hoveredId === CENTER_HUB.id
-                  ? "radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 72%)"
-                  : "transparent",
-            }}
-            className="group absolute z-10 cursor-pointer transition-all duration-300 focus:outline-none"
-          >
-            {hoveredId === CENTER_HUB.id && (
-              <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/95 bg-white/95 px-3.5 py-1 text-[11.5px] font-bold text-[#0d7377] shadow-[0_8px_24px_rgba(11,25,44,0.18)] backdrop-blur-md">
-                SD Explore Hub • View All →
-              </span>
-            )}
-          </button>
-
-          {/* Architectural Hover Callout Over Building */}
-          {ISLAND_ZONES.map((island) => {
-            const isActive = hoveredId === island.id;
-            const ringStroke =
-              island.accentTone === "teal"
-                ? "border-[#14b8a6]/80 bg-[#14b8a6]/15"
-                : "border-[#f59e0b]/80 bg-[#f59e0b]/15";
-
-            return (
-              <div
-                key={`arch-pin-${island.id}`}
-                aria-hidden="true"
-                style={{
-                  left: `${island.beaconPoint.x}%`,
-                  top: `${island.beaconPoint.y}%`,
-                }}
-                className={`pointer-events-none absolute z-[15] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                  isActive ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                className={`group absolute z-20 flex cursor-pointer items-center gap-[0.65cqw] overflow-hidden rounded-[clamp(11px,1.0cqw,16px)] py-[0.44cqw] pl-[0.48cqw] pr-[0.92cqw] text-left backdrop-blur-xl transition-[box-shadow,opacity,transform] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377] ${
+                  isActive ? "sd-pill-luxury-active z-30" : "sd-pill-luxury"
+                } ${isOtherHovered ? "opacity-88" : "opacity-100"} ${
+                  selectedIsland ? "pointer-events-none opacity-0" : ""
                 }`}
               >
                 <span
-                  className={`sd-beacon-ring absolute -inset-3 rounded-full border ${ringStroke}`}
+                  aria-hidden="true"
+                  className="sd-pill-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/75 to-transparent opacity-0 group-hover:opacity-100"
                 />
-                <span className="relative flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/95 bg-white/96 px-2.5 py-1 text-[11px] font-bold text-[#0b192c] shadow-[0_10px_28px_rgba(11,25,44,0.22)] backdrop-blur-md">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      island.accentTone === "teal"
-                        ? "bg-[#0d9488]"
-                        : "bg-[#d97706]"
-                    }`}
-                  />
-                  {island.buildingName}
+
+                <IslandIconBadge type={island.iconType} size="md" />
+
+                <span className="relative whitespace-nowrap text-[clamp(10px,0.92cqw,15px)] font-bold leading-[1.2] tracking-[-0.015em] text-[#0b192c]">
+                  {island.titleLines.map((line, i) => (
+                    <React.Fragment key={line}>
+                      {line}
+                      {i < island.titleLines.length - 1 && <br />}
+                    </React.Fragment>
+                  ))}
                 </span>
-              </div>
+
+                <ArrowRight
+                  strokeWidth={2.25}
+                  className={`relative ml-[0.2cqw] h-[clamp(13px,1.02cqw,17px)] w-[clamp(13px,1.02cqw,17px)] shrink-0 text-[#0d7377] transition-transform duration-300 ${
+                    isActive ? "translate-x-1" : "group-hover:translate-x-1"
+                  }`}
+                />
+              </button>
             );
           })}
         </div>
 
-        {/* Top-Left Hero Typography Overlay (Locked via cqh so zero overlap on ANY viewport!) */}
+        {/* Soft Viewport Top-Left Sky Veil for crisp headline readability */}
         <div
-          className={`pointer-events-none absolute left-[3.6%] top-[4.8%] z-20 transition-opacity duration-300 ${
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-[15] h-[40%] w-[48%]"
+          style={{
+            background:
+              "radial-gradient(ellipse 85% 80% at 15% 15%, rgba(242, 249, 255, 0.72) 0%, rgba(242, 249, 255, 0.25) 55%, rgba(242, 249, 255, 0) 100%)",
+          }}
+        />
+
+        {/* Viewport-Pinned Hero Typography (NEVER cropped off top edge on any monitor!) */}
+        <div
+          className={`pointer-events-none absolute left-[3.2%] top-[4.2%] z-20 transition-opacity duration-300 ${
             selectedIsland ? "opacity-0" : "opacity-100"
           }`}
         >
           <div className="flex items-center gap-2">
             <span className="h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0d7377] to-[#14b8a6]" />
-            <span className="text-[clamp(10px,1.75cqh,15px)] font-bold tracking-[-0.01em] text-[#0d7377]">
+            <span className="text-[clamp(10px,1.6cqh,14px)] font-bold tracking-[-0.01em] text-[#0d7377]">
               SD Explore
             </span>
           </div>
 
-          <h1 className="mt-[0.8cqh] text-[clamp(20px,4.55cqh,48px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0b192c] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)]">
+          <h1 className="mt-[0.5cqh] text-[clamp(20px,4.0cqh,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0b192c] drop-shadow-[0_1px_14px_rgba(255,255,255,0.92)]">
             <span className="block whitespace-nowrap">
               Where would you like to take
             </span>
             <span className="block whitespace-nowrap">your business?</span>
           </h1>
 
-          <p className="mt-[0.9cqh] max-w-[34rem] text-[clamp(10px,1.68cqh,15.5px)] font-medium leading-[1.38] text-[#233349] drop-shadow-[0_1px_8px_rgba(255,255,255,0.75)]">
+          <p className="mt-[0.6cqh] max-w-[30rem] text-[clamp(10px,1.5cqh,14.5px)] font-medium leading-[1.35] text-[#233349] drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)]">
             Explore opportunities. Discover solutions. Find the right
-            <br className="hidden lg:inline" /> technology to achieve your
-            business goals.
+            technology to achieve your business goals.
           </p>
         </div>
 
-        {/* 6 Luxury Floating Island Pill Cards (Proportional to cqh — crisp, un-stretched!) */}
-        {ISLAND_ZONES.map((island) => {
-          const isActive = hoveredId === island.id;
-          const isOtherHovered = hoveredId !== null && hoveredId !== island.id;
-
-          return (
-            <button
-              key={`pill-${island.id}`}
-              type="button"
-              onClick={() => handleIslandSelect(island)}
-              onMouseEnter={() => setHoveredId(island.id)}
-              onMouseLeave={() =>
-                setHoveredId((curr) => (curr === island.id ? null : curr))
-              }
-              onFocus={() => setHoveredId(island.id)}
-              onBlur={() =>
-                setHoveredId((curr) => (curr === island.id ? null : curr))
-              }
-              style={{
-                left: `${island.pillPosition.x}%`,
-                top: `${island.pillPosition.y}%`,
-                transform: prefersReducedMotion
-                  ? "translate(-50%, -50%)"
-                  : `translate(calc(-50% + var(--cam-x) * 4.5px), calc(-50% + var(--cam-y) * 3px)) ${
-                      isActive ? "scale(1.05) translateY(-2px)" : "scale(1)"
-                    }`,
-              }}
-              className={`group absolute z-20 flex cursor-pointer items-center gap-[clamp(8px,1.25cqh,12px)] overflow-hidden rounded-[clamp(11px,1.9cqh,16px)] py-[clamp(6px,0.95cqh,10px)] pl-[clamp(6px,0.95cqh,10px)] pr-[clamp(11px,1.7cqh,16px)] text-left backdrop-blur-xl transition-[box-shadow,opacity,transform] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377] ${
-                isActive ? "sd-pill-luxury-active z-30" : "sd-pill-luxury"
-              } ${isOtherHovered ? "opacity-88" : "opacity-100"} ${
-                selectedIsland ? "pointer-events-none opacity-0" : ""
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="sd-pill-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/75 to-transparent opacity-0 group-hover:opacity-100"
-              />
-
-              <IslandIconBadge type={island.iconType} size="md" />
-
-              <span className="relative whitespace-nowrap text-[clamp(10px,1.75cqh,15.5px)] font-bold leading-[1.2] tracking-[-0.015em] text-[#0b192c]">
-                {island.titleLines.map((line, i) => (
-                  <React.Fragment key={line}>
-                    {line}
-                    {i < island.titleLines.length - 1 && <br />}
-                  </React.Fragment>
-                ))}
-              </span>
-
-              <ArrowRight
-                strokeWidth={2.25}
-                className={`relative ml-[0.3cqh] h-[clamp(13px,2.0cqh,18px)] w-[clamp(13px,2.0cqh,18px)] shrink-0 text-[#0d7377] transition-transform duration-300 ${
-                  isActive ? "translate-x-1" : "group-hover:translate-x-1"
-                }`}
-              />
-            </button>
-          );
-        })}
-
-        {/* Bottom-Left Architectural Preview Callout (appears cleanly on hover) */}
+        {/* Viewport-Pinned Bottom-Left Architectural Preview Callout */}
         <div
           className={`pointer-events-none absolute bottom-4 left-5 z-20 transition-all duration-300 ${
             activeHoveredIsland && !selectedIsland
@@ -470,7 +481,7 @@ export function CampusExperience() {
           )}
         </div>
 
-        {/* Bottom-Right Live Status Pill */}
+        {/* Viewport-Pinned Bottom-Right Live Status Pill */}
         <div
           className={`pointer-events-none absolute bottom-4 right-5 z-20 transition-opacity duration-300 ${
             selectedIsland ? "opacity-0" : "opacity-100"
@@ -509,7 +520,7 @@ export function CampusExperience() {
         <div className="relative mx-4 overflow-hidden rounded-2xl border border-white shadow-[0_18px_40px_-12px_rgba(11,25,44,0.22)]">
           <div className="relative aspect-[16/9] w-full">
             <img
-              src="/images/sd-campus-hd.webp"
+              src="/images/sd-campus-hd.webp?v=2"
               alt="Sentient Digital Interactive Campus"
               className="h-full w-full object-cover"
             />

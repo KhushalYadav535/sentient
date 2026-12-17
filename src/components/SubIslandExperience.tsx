@@ -113,45 +113,60 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
 
   const allSelected = selectedIds.length === config.options.length;
 
+  const anchorY =
+    config.slug === "i-have-an-idea"
+      ? 0.62
+      : config.slug === "too-much-time-wasted"
+        ? 0.54
+        : 0.5;
+
   return (
     <section
       aria-label={`${config.title} interactive island`}
       className="relative h-full w-full overflow-hidden bg-[#dff0fc]"
     >
       {/* =====================================================================
-          DESKTOP & TABLET — 100% FULL-SCREEN EDGE-TO-EDGE ZERO-SCROLL STAGE
+          DESKTOP & TABLET — TRUE 16:9 ZERO-STRETCH FULL-SCREEN COVER STAGE
          ===================================================================== */}
       <div
-        ref={stageRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={
-          {
-            containerType: "size",
-            "--cam-x": "0",
-            "--cam-y": "0",
-            perspective: "1800px",
-          } as React.CSSProperties
-        }
+        style={{ containerType: "size" }}
         className="relative hidden h-full w-full overflow-hidden select-none md:block"
       >
-        {/* Synchronized 3D Camera Tilt Container (100% edge-to-edge!) */}
         <div
-          className="relative h-full w-full will-change-transform"
-          style={{
-            transform: prefersReducedMotion
-              ? "scale(1.01)"
-              : "scale(1.018) rotateX(calc(var(--cam-y) * -0.6deg)) rotateY(calc(var(--cam-x) * 0.85deg)) translate3d(calc(var(--cam-x) * -4px), calc(var(--cam-y) * -3px), 0)",
-          }}
+          ref={stageRef}
+          style={
+            {
+              containerType: "inline-size",
+              width: "max(100cqw, calc(100cqh * 16 / 9))",
+              height: "max(100cqh, calc(100cqw * 9 / 16))",
+              left: "calc((100cqw - max(100cqw, calc(100cqh * 16 / 9))) / 2)",
+              top: `calc((100cqh - max(100cqh, calc(100cqw * 9 / 16))) * ${anchorY})`,
+              "--cam-x": "0",
+              "--cam-y": "0",
+              perspective: "1800px",
+            } as React.CSSProperties
+          }
+          className="absolute"
         >
-          {/* High-Resolution 2560x1440 Restored Base Artwork — 100% Full Screen */}
-          <img
-            src={config.imageSrc}
-            alt={config.imageAlt}
-            draggable={false}
-            fetchPriority="high"
-            className="pointer-events-none h-full w-full object-fill"
-          />
+          {/* Synchronized 3D Camera Tilt Container */}
+          <div
+            className="relative h-full w-full will-change-transform"
+            style={{
+              transform: prefersReducedMotion
+                ? "scale(1.01)"
+                : "scale(1.016) rotateX(calc(var(--cam-y) * -0.55deg)) rotateY(calc(var(--cam-x) * 0.8deg)) translate3d(calc(var(--cam-x) * -4px), calc(var(--cam-y) * -3px), 0)",
+            }}
+          >
+            {/* High-Resolution 2560x1440 Restored Base Artwork — TRUE 16:9, ZERO Stretch */}
+            <img
+              src={config.imageSrc}
+              alt={config.imageAlt}
+              draggable={false}
+              fetchPriority="high"
+              className="pointer-events-none h-full w-full object-cover"
+            />
 
             {/* Live Ambient Water, Monument Glow, Road Photons & Floating Motes */}
             <SubIslandAtmosphereCanvas
@@ -260,42 +275,6 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
               );
             })}
 
-            {/* Exact Top-Left Hero Typography (cqh-locked, crisp single line!) */}
-            <div
-              className="pointer-events-none absolute left-[2.4%] z-20"
-              style={{
-                top: `${Math.max(3.2, config.heroTopPct - 2.4)}%`,
-              }}
-            >
-              <div className="flex items-start gap-[clamp(8px,1.2cqh,14px)]">
-                <span className="mt-[0.2cqh] inline-flex shrink-0 items-center justify-center rounded-[clamp(8px,1.3cqh,14px)] bg-white/84 p-[clamp(6px,0.85cqh,10px)] text-[#0d7377] shadow-[0_8px_20px_-6px_rgba(11,25,44,0.14)] ring-1 ring-white/95 backdrop-blur-md">
-                  {renderHeaderIcon(
-                    config.headerIcon,
-                    "h-[clamp(18px,3.2cqh,32px)] w-[clamp(18px,3.2cqh,32px)]"
-                  )}
-                </span>
-                <div>
-                  <h1
-                    className={`whitespace-nowrap font-extrabold leading-[1.08] tracking-[-0.028em] text-[#0b192c] drop-shadow-[0_1px_14px_rgba(255,255,255,0.92)] ${
-                      config.title.length > 30
-                        ? "text-[clamp(17px,3.3cqh,34px)]"
-                        : "text-[clamp(18px,3.7cqh,38px)]"
-                    }`}
-                  >
-                    {config.title}
-                  </h1>
-                  <p className="mt-[0.35cqh] whitespace-nowrap text-[clamp(9.5px,1.5cqh,14.5px)] font-medium leading-[1.3] text-[#1e3148] drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)]">
-                    {config.subtitleLines.map((line, i) => (
-                      <React.Fragment key={line}>
-                        {line}
-                        {i < config.subtitleLines.length - 1 && <br />}
-                      </React.Fragment>
-                    ))}
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {/* Pixel-Locked Opaque Ceramic-White Interactive Pill Cards */}
             {config.options.map((opt) => {
               const isSelected = selectedIds.includes(opt.id);
@@ -338,7 +317,7 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                     className="sd-pill-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/75 to-transparent opacity-0 group-hover:opacity-100"
                   />
 
-                  <div className="relative flex h-full min-w-0 flex-1 items-center gap-[clamp(6px,1.1cqh,11px)]">
+                  <div className="relative flex h-full min-w-0 flex-1 items-center gap-[0.55cqw]">
                     <SubIslandIconBadge
                       icon={opt.icon}
                       tone={opt.badgeTone}
@@ -347,8 +326,8 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                     <span
                       className={`min-w-0 flex-1 font-bold tracking-[-0.015em] text-[#0b192c] ${
                         compact
-                          ? "text-[clamp(8.5px,1.42cqh,12.5px)] leading-[1.12]"
-                          : "text-[clamp(9.5px,1.62cqh,14px)] leading-[1.15]"
+                          ? "text-[clamp(8.5px,0.78cqw,12.5px)] leading-[1.12]"
+                          : "text-[clamp(9.5px,0.88cqw,14px)] leading-[1.15]"
                       }`}
                     >
                       {opt.labelLines.map((line, i) => (
@@ -363,14 +342,14 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                   {isSelected ? (
                     <span
                       style={{ backgroundColor: `rgb(${opt.glowRgb})` }}
-                      className="relative inline-flex h-[clamp(18px,3.0cqh,26px)] w-[clamp(18px,3.0cqh,26px)] shrink-0 items-center justify-center rounded-full text-white shadow-sm"
+                      className="relative inline-flex h-[clamp(18px,1.65cqw,26px)] w-[clamp(18px,1.65cqw,26px)] shrink-0 items-center justify-center rounded-full text-white shadow-sm"
                     >
                       <Check className="h-[62%] w-[62%]" strokeWidth={3} />
                     </span>
                   ) : (
                     <ArrowRight
                       strokeWidth={2.2}
-                      className={`relative h-[clamp(12px,2.0cqh,17px)] w-[clamp(12px,2.0cqh,17px)] shrink-0 text-[#0f172a] transition-transform duration-200 ${
+                      className={`relative h-[clamp(12px,1.08cqw,17px)] w-[clamp(12px,1.08cqw,17px)] shrink-0 text-[#0f172a] transition-transform duration-200 ${
                         isHovered ? "translate-x-0.5 text-[#0d7377]" : ""
                       }`}
                     />
@@ -379,99 +358,117 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
               );
             })}
           </div>
+        </div>
 
-          {/* Floating Hover Insight Card (Top-Right Sky Area with Deliverables Preview) */}
-          <div
-            className={`pointer-events-none absolute right-[2.2%] top-[3.8%] z-30 w-[clamp(220px,22.5cqw,330px)] transition-all duration-250 ${
-              hoveredOption
-                ? "translate-y-0 opacity-100"
-                : "-translate-y-1.5 opacity-0"
-            }`}
-          >
-            {hoveredOption && (
-              <div className="rounded-2xl border border-white/95 bg-white/95 p-3 shadow-[0_20px_44px_-10px_rgba(11,25,44,0.24)] backdrop-blur-xl">
-                <div className="flex items-center gap-2">
-                  <SubIslandIconBadge
-                    icon={hoveredOption.icon}
-                    tone={hoveredOption.badgeTone}
-                    size="sm"
-                  />
-                  <span className="line-clamp-1 text-[clamp(10.5px,0.85cqw,12.5px)] font-bold text-[#0b192c]">
-                    {hoveredOption.fullLabel}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[clamp(9.5px,0.74cqw,11px)] leading-snug text-slate-600">
-                  {hoveredOption.description}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {hoveredOption.deliverables.slice(0, 2).map((d) => (
-                    <span
-                      key={d}
-                      className="rounded-full bg-[#0d7377]/8 px-2 py-0.5 text-[clamp(8.5px,0.62cqw,10px)] font-semibold text-[#0d7377]"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Premium Floating Bottom Control Dock */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-[2.2%] z-30 flex items-center justify-between px-[2.4%]">
-            <Link
-              href="/"
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/95 bg-white/92 px-3.5 py-1.5 text-[clamp(11px,0.84cqw,12.5px)] font-bold text-[#0b192c] shadow-[0_14px_30px_-6px_rgba(11,25,44,0.26)] backdrop-blur-xl transition-all hover:bg-white hover:text-[#0d7377]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#0d7377]" />
-              <span>All Islands</span>
-            </Link>
-
-            <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/95 bg-white/94 p-1.5 pl-3.5 shadow-[0_18px_40px_-8px_rgba(11,25,44,0.3)] backdrop-blur-xl">
-              {selectedIds.length === 0 ? (
-                <div className="flex items-center gap-2.5">
-                  <Sparkles className="h-3.5 w-3.5 text-[#0d7377]" />
-                  <span className="text-[clamp(10.5px,0.8cqw,12px)] font-semibold text-slate-600">
-                    Click any pavilion or card
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleSelectAllToggle}
-                    className="rounded-full bg-slate-100 px-2.5 py-1 text-[clamp(10px,0.74cqw,11px)] font-bold text-[#0b192c] transition-colors hover:bg-[#0d7377]/12 hover:text-[#0d7377]"
-                  >
-                    Select All
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#0d7377] to-[#14b8a6] px-2 text-[11.5px] font-extrabold text-white shadow-sm">
-                    {selectedIds.length}
-                  </span>
-                  <span className="text-[clamp(10.5px,0.82cqw,12.5px)] font-bold text-[#0b192c]">
-                    {selectedIds.length === 1 ? "goal selected" : "goals selected"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleSelectAllToggle}
-                    className="rounded-full px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0b192c]"
-                  >
-                    {allSelected ? "Clear All" : "Select All"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setSummaryOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0d6e71] to-[#10898d] px-4 py-1.5 text-[clamp(11px,0.82cqw,12.5px)] font-bold text-white shadow-[0_6px_18px_-4px_rgba(13,115,119,0.5)] transition-all hover:from-[#095557] hover:to-[#0d7174] active:scale-[0.98]"
-                  >
-                    <span>Continue with SD</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </>
-              )}
+        {/* Viewport-Pinned Top-Left Frosted Header (NEVER cropped off top edge on wide/short screens!) */}
+        <div className="pointer-events-none absolute left-4 top-3.5 z-30">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/90 bg-white/84 py-1.5 pl-2 pr-3.5 shadow-[0_12px_28px_-8px_rgba(11,25,44,0.18)] backdrop-blur-xl">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d7377]/12 to-[#14b8a6]/15 text-[#0d7377]">
+              {renderHeaderIcon(config.headerIcon, "h-5 w-5")}
+            </span>
+            <div>
+              <h1 className="whitespace-nowrap text-[clamp(14px,1.5vw,19px)] font-extrabold leading-tight tracking-[-0.02em] text-[#0b192c]">
+                {config.title}
+              </h1>
+              <p className="whitespace-nowrap text-[11px] font-medium leading-tight text-slate-600">
+                {config.subtitleLines.join(" ")}
+              </p>
             </div>
           </div>
+        </div>
+
+        {/* Viewport-Pinned Hover Insight Card (Top-Right) */}
+        <div
+          className={`pointer-events-none absolute right-4 top-3.5 z-30 w-[290px] transition-all duration-250 ${
+            hoveredOption
+              ? "translate-y-0 opacity-100"
+              : "-translate-y-1.5 opacity-0"
+          }`}
+        >
+          {hoveredOption && (
+            <div className="rounded-2xl border border-white/95 bg-white/95 p-3 shadow-[0_20px_44px_-10px_rgba(11,25,44,0.24)] backdrop-blur-xl">
+              <div className="flex items-center gap-2">
+                <SubIslandIconBadge
+                  icon={hoveredOption.icon}
+                  tone={hoveredOption.badgeTone}
+                  size="sm"
+                />
+                <span className="line-clamp-1 text-[12px] font-bold text-[#0b192c]">
+                  {hoveredOption.fullLabel}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-600">
+                {hoveredOption.description}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1">
+                {hoveredOption.deliverables.slice(0, 2).map((d) => (
+                  <span
+                    key={d}
+                    className="rounded-full bg-[#0d7377]/8 px-2 py-0.5 text-[10px] font-semibold text-[#0d7377]"
+                  >
+                    {d}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Viewport-Pinned Floating Bottom Control Dock */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-30 flex items-center justify-between px-5">
+          <Link
+            href="/"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/95 bg-white/92 px-3.5 py-1.5 text-[12.5px] font-bold text-[#0b192c] shadow-[0_14px_30px_-6px_rgba(11,25,44,0.26)] backdrop-blur-xl transition-all hover:bg-white hover:text-[#0d7377]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-[#0d7377]" />
+            <span>All Islands</span>
+          </Link>
+
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/95 bg-white/94 p-1.5 pl-3.5 shadow-[0_18px_40px_-8px_rgba(11,25,44,0.3)] backdrop-blur-xl">
+            {selectedIds.length === 0 ? (
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="h-3.5 w-3.5 text-[#0d7377]" />
+                <span className="text-[12px] font-semibold text-slate-600">
+                  Click any pavilion or card
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSelectAllToggle}
+                  className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-[#0b192c] transition-colors hover:bg-[#0d7377]/12 hover:text-[#0d7377]"
+                >
+                  Select All
+                </button>
+              </div>
+            ) : (
+              <>
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#0d7377] to-[#14b8a6] px-2 text-[11.5px] font-extrabold text-white shadow-sm">
+                  {selectedIds.length}
+                </span>
+                <span className="text-[12.5px] font-bold text-[#0b192c]">
+                  {selectedIds.length === 1 ? "goal selected" : "goals selected"}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSelectAllToggle}
+                  className="rounded-full px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0b192c]"
+                >
+                  {allSelected ? "Clear All" : "Select All"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setSummaryOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0d6e71] to-[#10898d] px-4 py-1.5 text-[12.5px] font-bold text-white shadow-[0_6px_18px_-4px_rgba(13,115,119,0.5)] transition-all hover:from-[#095557] hover:to-[#0d7174] active:scale-[0.98]"
+                >
+                  <span>Continue with SD</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* =====================================================================

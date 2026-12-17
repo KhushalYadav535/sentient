@@ -130,7 +130,7 @@ export function SubIslandIconBadge({
       ? "h-7 w-7 rounded-[8px]"
       : size === "lg"
         ? "h-11 w-11 rounded-[12px]"
-        : "h-[78%] aspect-square rounded-[clamp(7px,1.25cqh,12px)]";
+        : "h-[78%] aspect-square rounded-[clamp(7px,0.75cqw,12px)]";
 
   const iconSize =
     size === "sm"
