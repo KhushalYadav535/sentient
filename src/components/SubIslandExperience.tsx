@@ -2,20 +2,24 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
   Compass,
   Lightbulb,
   OctagonAlert,
   Sparkles,
   Timer,
   TrendingUp,
-  X,
 } from "lucide-react";
 import type { HeaderIconType, SubIslandConfig, SubIslandOption } from "@/data/subIslands";
+import {
+  parseOutcomeIds,
+  readStoredOutcomes,
+  saveStoredOutcomes,
+} from "@/data/journey";
 import { SubIslandIconBadge } from "./SubIslandIconBadge";
 import { SubIslandAtmosphereCanvas } from "./SubIslandAtmosphereCanvas";
 
@@ -39,15 +43,41 @@ function renderHeaderIcon(type: HeaderIconType, className: string) {
 }
 
 export function SubIslandExperience({ config }: SubIslandExperienceProps) {
+  const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
+  const warmedTalkRef = useRef(false);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [summaryOpen, setSummaryOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = parseOutcomeIds(params.get("outcomes"), config);
+    if (fromQuery.length > 0) {
+      setSelectedIds(fromQuery);
+      saveStoredOutcomes(config.slug, fromQuery);
+      return;
+    }
+    const fromStorage = readStoredOutcomes(config.slug, config);
+    if (fromStorage.length > 0) {
+      setSelectedIds(fromStorage);
+    }
+  }, [config]);
+
+  useEffect(() => {
+    if (selectedIds.length === 0) return;
+    saveStoredOutcomes(config.slug, selectedIds);
+    router.prefetch(`/explore/${config.slug}/talk`);
+    if (!warmedTalkRef.current) {
+      warmedTalkRef.current = true;
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = "/images/sd-lounge-hd.webp?v=2";
+    }
+  }, [config.slug, router, selectedIds]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,14 +108,14 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (prefersReducedMotion || summaryOpen || !stageRef.current) return;
+      if (prefersReducedMotion || !stageRef.current) return;
       const rect = stageRef.current.getBoundingClientRect();
       targetRef.current = {
         x: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
         y: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
       };
     },
-    [prefersReducedMotion, summaryOpen]
+    [prefersReducedMotion]
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -93,24 +123,36 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
     setHoveredId(null);
   }, []);
 
-  const toggleOption = useCallback((id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  }, []);
+  const toggleOption = useCallback(
+    (id: string) => {
+      setSelectedIds((prev) => {
+        const next = prev.includes(id)
+          ? prev.filter((item) => item !== id)
+          : [...prev, id];
+        saveStoredOutcomes(config.slug, next);
+        return next;
+      });
+    },
+    [config.slug]
+  );
 
   const handleSelectAllToggle = useCallback(() => {
-    setSelectedIds((prev) =>
-      prev.length === config.options.length
-        ? []
-        : config.options.map((o) => o.id)
-    );
-  }, [config.options]);
+    setSelectedIds((prev) => {
+      const next =
+        prev.length === config.options.length
+          ? []
+          : config.options.map((o) => o.id);
+      saveStoredOutcomes(config.slug, next);
+      return next;
+    });
+  }, [config.options, config.slug]);
 
-  const selectedOptions = useMemo<SubIslandOption[]>(
-    () => config.options.filter((opt) => selectedIds.includes(opt.id)),
-    [config.options, selectedIds]
-  );
+  const talkHref = useMemo(() => {
+    const query = selectedIds.join(",");
+    return query
+      ? `/explore/${config.slug}/talk?outcomes=${encodeURIComponent(query)}`
+      : `/explore/${config.slug}/talk`;
+  }, [config.slug, selectedIds]);
 
   const hoveredOption = useMemo<SubIslandOption | null>(
     () => config.options.find((opt) => opt.id === hoveredId) ?? null,
@@ -464,17 +506,14 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                 >
                   {allSelected ? "Clear All" : "Select All"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setSummaryOpen(true);
-                  }}
+                <Link
+                  href={talkHref}
+                  prefetch
                   className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0d6e71] to-[#10898d] px-4 py-1.5 text-[12.5px] font-bold text-white shadow-[0_6px_18px_-4px_rgba(13,115,119,0.5)] transition-all hover:from-[#095557] hover:to-[#0d7174] active:scale-[0.98]"
                 >
                   <span>Continue with SD</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                </Link>
               </>
             )}
           </div>
@@ -574,188 +613,24 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                     selectedIds.length === 1 ? "goal" : "goals"
                   } selected`}
             </span>
-            <button
-              type="button"
-              disabled={selectedIds.length === 0}
-              onClick={() => {
-                setSubmitted(false);
-                setSummaryOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0d6e71] px-4 py-2 text-xs font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <span>Continue</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* =====================================================================
-          TAILORED PATHWAY SUMMARY & CONSULTATION MODAL
-         ===================================================================== */}
-      {summaryOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b192c]/45 px-4 py-6 backdrop-blur-sm"
-          onClick={() => setSummaryOpen(false)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_32px_70px_-15px_rgba(11,25,44,0.35)] sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0d7377]">
-                  <span className="h-[2px] w-5 rounded-full bg-gradient-to-r from-[#0d7377] to-[#14b8a6]" />
-                  {config.centerLabel}
-                </div>
-                <h2 className="mt-1.5 text-xl font-extrabold text-[#0b192c] sm:text-2xl">
-                  Your Tailored Pathway Summary
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  {selectedOptions.length}{" "}
-                  {selectedOptions.length === 1 ? "priority" : "priorities"} selected
-                  from{" "}
-                  <span className="font-semibold text-[#0b192c]">{config.title}</span>.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSummaryOpen(false)}
-                aria-label="Close summary modal"
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {submitted ? (
-              <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/75 p-6 text-center">
-                <CheckCircle2 className="mx-auto h-11 w-11 text-[#0d7377]" />
-                <h3 className="mt-3 text-lg font-extrabold text-[#0b192c]">
-                  Pathway Shared with Sentient Digital
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  Our team received your {selectedOptions.length} selected{" "}
-                  {selectedOptions.length === 1 ? "goal" : "goals"} and will follow up
-                  with a custom roadmap.
-                </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setSummaryOpen(false)}
-                    className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#0b192c] hover:bg-slate-50"
-                  >
-                    Keep Exploring
-                  </button>
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0d6e71] to-[#10898d] px-5 py-2 text-sm font-bold text-white shadow-sm hover:from-[#095557] hover:to-[#0d7174]"
-                  >
-                    <span>Back to All Islands</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
+            {selectedIds.length === 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0d6e71] px-4 py-2 text-xs font-bold text-white opacity-45">
+                <span>Continue</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             ) : (
-              <>
-                <div className="mt-5 space-y-2.5">
-                  {selectedOptions.map((opt, idx) => (
-                    <div
-                      key={`sum-${opt.id}`}
-                      className="rounded-2xl border border-slate-200/85 bg-gradient-to-r from-[#f8fbfe] to-white p-4 shadow-sm"
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0d7377]/10 text-[11px] font-extrabold text-[#0d7377]">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <SubIslandIconBadge
-                          icon={opt.icon}
-                          tone={opt.badgeTone}
-                          size="sm"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-sm font-bold text-[#0b192c]">
-                              {opt.fullLabel}
-                            </h3>
-                            <button
-                              type="button"
-                              onClick={() => toggleOption(opt.id)}
-                              className="text-xs font-semibold text-slate-400 hover:text-red-500"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                            {opt.description}
-                          </p>
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {opt.deliverables.map((d) => (
-                              <span
-                                key={d}
-                                className="rounded-full border border-[#0d7377]/15 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0d7377]"
-                              >
-                                {d}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSubmitted(true);
-                  }}
-                  className="mt-6 space-y-3 border-t border-slate-100 pt-5"
-                >
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Get a Customized Action Plan from SD
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <input
-                      required
-                      type="text"
-                      placeholder="Your Name"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-[#0b192c] focus:border-[#0d7377] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0d7377]/15"
-                    />
-                    <input
-                      required
-                      type="email"
-                      placeholder="Work Email"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-[#0b192c] focus:border-[#0d7377] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0d7377]/15"
-                    />
-                  </div>
-                  <textarea
-                    rows={2}
-                    placeholder="Optional: share timeline, context, or key systems..."
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-[#0b192c] focus:border-[#0d7377] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0d7377]/15"
-                  />
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setSummaryOpen(false)}
-                      className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
-                    >
-                      Modify Selection
-                    </button>
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0d6e71] to-[#10898d] px-5 py-2.5 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(13,115,119,0.5)] hover:from-[#095557] hover:to-[#0d7174]"
-                    >
-                      <span>Request Tailored Plan</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </form>
-              </>
+              <Link
+                href={talkHref}
+                prefetch
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0d6e71] px-4 py-2 text-xs font-bold text-white shadow-sm"
+              >
+                <span>Continue</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             )}
           </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }
