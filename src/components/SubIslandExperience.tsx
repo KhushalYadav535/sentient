@@ -7,7 +7,9 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Compass,
   Lightbulb,
+  OctagonAlert,
   Sparkles,
   Timer,
   TrendingUp,
@@ -29,6 +31,10 @@ function renderHeaderIcon(type: HeaderIconType, className: string) {
       return <TrendingUp className={className} strokeWidth={2.05} />;
     case "timer":
       return <Timer className={className} strokeWidth={1.95} />;
+    case "compass":
+      return <Compass className={className} strokeWidth={1.95} />;
+    case "alert-gear":
+      return <OctagonAlert className={className} strokeWidth={1.95} />;
   }
 }
 
@@ -116,9 +122,12 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
   const anchorY =
     config.slug === "i-have-an-idea"
       ? 0.62
-      : config.slug === "too-much-time-wasted"
-        ? 0.54
-        : 0.5;
+      : config.slug === "help-figuring-things-out" ||
+          config.slug === "something-isnt-working"
+        ? 0.58
+        : config.slug === "too-much-time-wasted"
+          ? 0.54
+          : 0.5;
 
   return (
     <section
@@ -152,18 +161,19 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
         >
           {/* Synchronized 3D Camera Tilt Container */}
           <div
-            className="relative h-full w-full will-change-transform"
+            className="relative h-full w-full"
             style={{
               transform: prefersReducedMotion
-                ? "scale(1.01)"
-                : "scale(1.016) rotateX(calc(var(--cam-y) * -0.55deg)) rotateY(calc(var(--cam-x) * 0.8deg)) translate3d(calc(var(--cam-x) * -4px), calc(var(--cam-y) * -3px), 0)",
+                ? "scale(1)"
+                : "scale(1.01) rotateX(calc(var(--cam-y) * -0.35deg)) rotateY(calc(var(--cam-x) * 0.45deg)) translate3d(calc(var(--cam-x) * -4px), calc(var(--cam-y) * -3px), 0)",
             }}
           >
-            {/* High-Resolution 2560x1440 Restored Base Artwork — TRUE 16:9, ZERO Stretch */}
+            {/* High-Resolution 3840x2160 4K Base Artwork — TRUE 16:9, ZERO Stretch */}
             <img
               src={config.imageSrc}
               alt={config.imageAlt}
               draggable={false}
+              decoding="sync"
               fetchPriority="high"
               className="pointer-events-none h-full w-full object-cover"
             />
@@ -504,6 +514,7 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
             <img
               src={config.imageSrc}
               alt={config.imageAlt}
+              decoding="sync"
               className="h-full w-full object-cover"
             />
           </div>

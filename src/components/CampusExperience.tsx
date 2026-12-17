@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CENTER_HUB, ISLAND_ZONES, type IslandZone } from "@/data/islands";
 import { IslandIconBadge } from "./IslandIconBadge";
@@ -12,17 +12,27 @@ const LIVE_3D_SLUGS = new Set([
   "grow-my-business",
   "too-much-time-wasted",
   "better-control-of-business",
+  "something-isnt-working",
+  "help-figuring-things-out",
 ]);
 
+const SUB_ISLAND_IMAGE_MAP: Record<string, string> = {
+  "i-have-an-idea": "/images/sd-idea-hd.webp?v=3",
+  "grow-my-business": "/images/sd-grow-hd.webp?v=3",
+  "too-much-time-wasted": "/images/sd-efficiency-hd.webp?v=3",
+  "better-control-of-business": "/images/sd-control-hd.webp?v=3",
+  "something-isnt-working": "/images/sd-fix-hd.webp?v=3",
+  "help-figuring-things-out": "/images/sd-clarity-hd.webp?v=3",
+};
+
 export function CampusExperience() {
-  const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const motionLayerRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
+  const warmedImagesRef = useRef<Set<string>>(new Set());
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [selectedIsland, setSelectedIsland] = useState<IslandZone | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -57,16 +67,46 @@ export function CampusExperience() {
     return () => cancelAnimationFrame(rafId);
   }, [prefersReducedMotion]);
 
+  const warmIslandImage = useCallback((slug: string) => {
+    const src = SUB_ISLAND_IMAGE_MAP[slug];
+    if (!src || warmedImagesRef.current.has(src) || typeof window === "undefined") {
+      return;
+    }
+    warmedImagesRef.current.add(src);
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = src;
+  }, []);
+
+  // Warm all sub-island 4K assets during idle so even unhovered clicks render instantly
+  useEffect(() => {
+    const warmAll = () => {
+      for (const island of ISLAND_ZONES) {
+        warmIslandImage(island.slug);
+      }
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(warmAll, { timeout: 1200 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmAll, 600);
+    return () => window.clearTimeout(timer);
+  }, [warmIslandImage]);
+
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (prefersReducedMotion || selectedIsland || !stageRef.current) return;
+      if (prefersReducedMotion || !stageRef.current) return;
       const rect = stageRef.current.getBoundingClientRect();
       targetRef.current = {
         x: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
         y: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
       };
     },
-    [prefersReducedMotion, selectedIsland]
+    [prefersReducedMotion]
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -74,16 +114,12 @@ export function CampusExperience() {
     setHoveredId(null);
   }, []);
 
-  const handleIslandSelect = useCallback(
+  const handleIslandHover = useCallback(
     (island: IslandZone) => {
-      if (selectedIsland) return;
-      setSelectedIsland(island);
-      const delay = prefersReducedMotion ? 50 : 340;
-      window.setTimeout(() => {
-        router.push(`/explore/${island.slug}`);
-      }, delay);
+      setHoveredId(island.id);
+      warmIslandImage(island.slug);
     },
-    [prefersReducedMotion, router, selectedIsland]
+    [warmIslandImage]
   );
 
   const activeHoveredIsland =
@@ -124,29 +160,22 @@ export function CampusExperience() {
           }
           className="absolute"
         >
-          {/* 3D Camera Motion & Zoom Layer */}
+          {/* 3D Camera Motion Layer */}
           <div
             ref={motionLayerRef}
-            className="relative h-full w-full will-change-transform"
+            className="relative h-full w-full"
             style={{
-              transformOrigin: selectedIsland
-                ? selectedIsland.zoomOrigin
-                : "50% 50%",
-              transition: selectedIsland
-                ? "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)"
-                : "none",
-              transform: selectedIsland
-                ? "scale(1.42)"
-                : prefersReducedMotion
-                  ? "scale(1.01)"
-                  : "scale(1.018) rotateX(calc(var(--cam-y) * -0.7deg)) rotateY(calc(var(--cam-x) * 0.95deg)) translate3d(calc(var(--cam-x) * -5px), calc(var(--cam-y) * -3.5px), 0)",
+              transform: prefersReducedMotion
+                ? "scale(1)"
+                : "scale(1.01) rotateX(calc(var(--cam-y) * -0.35deg)) rotateY(calc(var(--cam-x) * 0.45deg)) translate3d(calc(var(--cam-x) * -4px), calc(var(--cam-y) * -3px), 0)",
             }}
           >
-            {/* High-Resolution 2688x1512 Campus Master — TRUE 16:9, ZERO Stretch */}
+            {/* High-Resolution 3840x2160 4K Campus Master — TRUE 16:9, ZERO Stretch */}
             <img
-              src="/images/sd-campus-hd.webp?v=2"
+              src="/images/sd-campus-hd.webp?v=3"
               alt="Sentient Digital 3D Interactive Campus Island"
               draggable={false}
+              decoding="sync"
               fetchPriority="high"
               className="pointer-events-none h-full w-full object-cover"
             />
@@ -244,18 +273,20 @@ export function CampusExperience() {
                   : "rgba(245, 158, 11, 0.58)";
 
               return (
-                <button
+                <Link
                   key={`hitbox-${island.id}`}
-                  type="button"
-                  onClick={() => handleIslandSelect(island)}
-                  onMouseEnter={() => setHoveredId(island.id)}
+                  href={`/explore/${island.slug}`}
+                  prefetch
+                  draggable={false}
+                  onMouseEnter={() => handleIslandHover(island)}
                   onMouseLeave={() =>
                     setHoveredId((curr) => (curr === island.id ? null : curr))
                   }
-                  onFocus={() => setHoveredId(island.id)}
+                  onFocus={() => handleIslandHover(island)}
                   onBlur={() =>
                     setHoveredId((curr) => (curr === island.id ? null : curr))
                   }
+                  onTouchStart={() => warmIslandImage(island.slug)}
                   aria-label={`${island.fullTitle} — ${island.buildingName}`}
                   style={{
                     left: `${island.buildingBox.x}%`,
@@ -273,19 +304,20 @@ export function CampusExperience() {
                   className="group absolute z-10 cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377]"
                 >
                   <span className="sr-only">{island.fullTitle}</span>
-                </button>
+                </Link>
               );
             })}
 
             {/* Clickable Center "SD Explore" Monument Hub */}
-            <button
-              type="button"
-              onClick={() => handleIslandSelect(CENTER_HUB)}
-              onMouseEnter={() => setHoveredId(CENTER_HUB.id)}
+            <Link
+              href={`/explore/${CENTER_HUB.slug}`}
+              prefetch
+              draggable={false}
+              onMouseEnter={() => handleIslandHover(CENTER_HUB)}
               onMouseLeave={() =>
                 setHoveredId((curr) => (curr === CENTER_HUB.id ? null : curr))
               }
-              onFocus={() => setHoveredId(CENTER_HUB.id)}
+              onFocus={() => handleIslandHover(CENTER_HUB)}
               onBlur={() =>
                 setHoveredId((curr) => (curr === CENTER_HUB.id ? null : curr))
               }
@@ -308,7 +340,7 @@ export function CampusExperience() {
                   SD Explore Hub • View All →
                 </span>
               )}
-            </button>
+            </Link>
 
             {/* Architectural Hover Callout Over Building */}
             {ISLAND_ZONES.map((island) => {
@@ -354,18 +386,20 @@ export function CampusExperience() {
             const isOtherHovered = hoveredId !== null && hoveredId !== island.id;
 
             return (
-              <button
+              <Link
                 key={`pill-${island.id}`}
-                type="button"
-                onClick={() => handleIslandSelect(island)}
-                onMouseEnter={() => setHoveredId(island.id)}
+                href={`/explore/${island.slug}`}
+                prefetch
+                draggable={false}
+                onMouseEnter={() => handleIslandHover(island)}
                 onMouseLeave={() =>
                   setHoveredId((curr) => (curr === island.id ? null : curr))
                 }
-                onFocus={() => setHoveredId(island.id)}
+                onFocus={() => handleIslandHover(island)}
                 onBlur={() =>
                   setHoveredId((curr) => (curr === island.id ? null : curr))
                 }
+                onTouchStart={() => warmIslandImage(island.slug)}
                 style={{
                   left: `${island.pillPosition.x}%`,
                   top: `${island.pillPosition.y}%`,
@@ -377,9 +411,7 @@ export function CampusExperience() {
                 }}
                 className={`group absolute z-20 flex cursor-pointer items-center gap-[0.65cqw] overflow-hidden rounded-[clamp(11px,1.0cqw,16px)] py-[0.44cqw] pl-[0.48cqw] pr-[0.92cqw] text-left backdrop-blur-xl transition-[box-shadow,opacity,transform] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377] ${
                   isActive ? "sd-pill-luxury-active z-30" : "sd-pill-luxury"
-                } ${isOtherHovered ? "opacity-88" : "opacity-100"} ${
-                  selectedIsland ? "pointer-events-none opacity-0" : ""
-                }`}
+                } ${isOtherHovered ? "opacity-88" : "opacity-100"}`}
               >
                 <span
                   aria-hidden="true"
@@ -403,7 +435,7 @@ export function CampusExperience() {
                     isActive ? "translate-x-1" : "group-hover:translate-x-1"
                   }`}
                 />
-              </button>
+              </Link>
             );
           })}
         </div>
@@ -419,11 +451,7 @@ export function CampusExperience() {
         />
 
         {/* Viewport-Pinned Hero Typography (NEVER cropped off top edge on any monitor!) */}
-        <div
-          className={`pointer-events-none absolute left-[3.2%] top-[4.2%] z-20 transition-opacity duration-300 ${
-            selectedIsland ? "opacity-0" : "opacity-100"
-          }`}
-        >
+        <div className="pointer-events-none absolute left-[3.2%] top-[4.2%] z-20">
           <div className="flex items-center gap-2">
             <span className="h-[2px] w-6 rounded-full bg-gradient-to-r from-[#0d7377] to-[#14b8a6]" />
             <span className="text-[clamp(10px,1.6cqh,14px)] font-bold tracking-[-0.01em] text-[#0d7377]">
@@ -447,7 +475,7 @@ export function CampusExperience() {
         {/* Viewport-Pinned Bottom-Left Architectural Preview Callout */}
         <div
           className={`pointer-events-none absolute bottom-4 left-5 z-20 transition-all duration-300 ${
-            activeHoveredIsland && !selectedIsland
+            activeHoveredIsland
               ? "translate-y-0 opacity-100"
               : "translate-y-2 opacity-0"
           }`}
@@ -482,17 +510,13 @@ export function CampusExperience() {
         </div>
 
         {/* Viewport-Pinned Bottom-Right Live Status Pill */}
-        <div
-          className={`pointer-events-none absolute bottom-4 right-5 z-20 transition-opacity duration-300 ${
-            selectedIsland ? "opacity-0" : "opacity-100"
-          }`}
-        >
+        <div className="pointer-events-none absolute bottom-4 right-5 z-20">
           <div className="flex items-center gap-2 rounded-full border border-white/90 bg-white/90 px-3.5 py-1.5 text-[11.5px] font-semibold text-[#1e293b] shadow-[0_10px_28px_-6px_rgba(11,25,44,0.2)] backdrop-blur-xl">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0d9488]" />
             </span>
-            <span>4 / 6 Interactive 3D Islands Live</span>
+            <span>6 / 6 Interactive 3D Islands Live</span>
           </div>
         </div>
       </div>
@@ -520,15 +544,17 @@ export function CampusExperience() {
         <div className="relative mx-4 overflow-hidden rounded-2xl border border-white shadow-[0_18px_40px_-12px_rgba(11,25,44,0.22)]">
           <div className="relative aspect-[16/9] w-full">
             <img
-              src="/images/sd-campus-hd.webp?v=2"
+              src="/images/sd-campus-hd.webp?v=3"
               alt="Sentient Digital Interactive Campus"
+              decoding="sync"
               className="h-full w-full object-cover"
             />
             {[...ISLAND_ZONES, CENTER_HUB].map((island) => (
-              <button
+              <Link
                 key={`mobile-beacon-${island.id}`}
-                type="button"
-                onClick={() => handleIslandSelect(island)}
+                href={`/explore/${island.slug}`}
+                prefetch
+                onTouchStart={() => warmIslandImage(island.slug)}
                 aria-label={island.fullTitle}
                 style={{
                   left: `${island.beaconPoint.x}%`,
@@ -552,17 +578,18 @@ export function CampusExperience() {
                     }`}
                   />
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 px-4 pb-8 pt-5 sm:grid-cols-2">
           {ISLAND_ZONES.map((island) => (
-            <button
+            <Link
               key={`mobile-pill-${island.id}`}
-              type="button"
-              onClick={() => handleIslandSelect(island)}
+              href={`/explore/${island.slug}`}
+              prefetch
+              onTouchStart={() => warmIslandImage(island.slug)}
               className="sd-pill-luxury flex items-center gap-3 rounded-2xl p-3.5 text-left transition-transform active:scale-[0.98]"
             >
               <IslandIconBadge type={island.iconType} size="md" />
@@ -582,7 +609,7 @@ export function CampusExperience() {
                 </p>
               </div>
               <ArrowRight className="h-4 w-4 shrink-0 text-[#0d7377]" />
-            </button>
+            </Link>
           ))}
         </div>
       </div>

@@ -148,6 +148,8 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
                                     "/explore/grow-my-business",
                                     "/explore/too-much-time-wasted",
                                     "/explore/better-control-of-business",
+                                    "/explore/something-isnt-working",
+                                    "/explore/help-figuring-things-out",
                                   ].includes(sub.href) && (
                                     <span className="shrink-0 rounded-full bg-teal-50 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-[#0d7377] ring-1 ring-teal-200/70">
                                       3D

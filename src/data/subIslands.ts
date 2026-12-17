@@ -24,7 +24,12 @@ export type SubIconType =
   | "globe"
   | "funnel"
   | "lightbulb"
-  | "headset";
+  | "headset"
+  | "route"
+  | "monitor-check"
+  | "search"
+  | "users-star"
+  | "bar-x";
 
 export type BadgeTone =
   | "amber"
@@ -36,9 +41,11 @@ export type BadgeTone =
   | "green"
   | "cyan"
   | "violet"
-  | "red";
+  | "red"
+  | "pink"
+  | "rose";
 
-export type HeaderIconType = "idea" | "control" | "timer";
+export type HeaderIconType = "idea" | "control" | "timer" | "compass" | "alert-gear";
 
 export interface SubIslandOption {
   id: string;
@@ -83,7 +90,7 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
       "Select what you want to achieve with your idea.",
       "You can choose multiple.",
     ],
-    imageSrc: "/images/sd-idea-hd.webp?v=2",
+    imageSrc: "/images/sd-idea-hd.webp?v=3",
     imageAlt: "My Idea — Interactive 3D Innovation Campus",
     centerLabel: "My Idea",
     centerPoint: { x: 50, y: 53 },
@@ -208,7 +215,7 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
     headerIcon: "control",
     title: "I want better control of my business",
     subtitleLines: ["I want visibility and confidence in decision-making."],
-    imageSrc: "/images/sd-control-hd.webp?v=2",
+    imageSrc: "/images/sd-control-hd.webp?v=3",
     imageAlt: "Business Control & Visibility — Interactive 3D Command Campus",
     centerLabel: "Business Control & Visibility",
     centerPoint: { x: 50, y: 52 },
@@ -391,7 +398,7 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
     headerIcon: "timer",
     title: "Too much time is being wasted",
     subtitleLines: ["I want work to happen faster and more efficiently."],
-    imageSrc: "/images/sd-efficiency-hd.webp?v=2",
+    imageSrc: "/images/sd-efficiency-hd.webp?v=3",
     imageAlt: "Work Faster & More Efficiently — Interactive 3D Automation Campus",
     centerLabel: "Work Faster & More Efficiently",
     centerPoint: { x: 50, y: 52 },
@@ -555,7 +562,7 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
       "Select the business outcomes that matter to you.",
       "You can choose multiple.",
     ],
-    imageSrc: "/images/sd-grow-hd.webp?v=2",
+    imageSrc: "/images/sd-grow-hd.webp?v=3",
     imageAlt: "Grow My Business — Interactive 3D Growth Campus",
     centerLabel: "Grow My Business",
     centerPoint: { x: 50, y: 50 },
@@ -707,6 +714,311 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
         buildingBox: { x: 68.5, y: 70.0, width: 23.0, height: 16.0 },
         pathFromCenter: "M 50 50 Q 65 63 80 77",
         glowRgb: "37, 99, 235",
+      },
+    ],
+  },
+
+  "help-figuring-things-out": {
+    slug: "help-figuring-things-out",
+    headerIcon: "compass",
+    title: "I need help figuring things out",
+    subtitleLines: [
+      "I need guidance to identify the right direction for my business.",
+    ],
+    imageSrc: "/images/sd-clarity-hd.webp?v=3",
+    imageAlt: "Find the Right Direction — Interactive 3D Strategy Campus",
+    centerLabel: "Find the Right Direction",
+    centerPoint: { x: 50, y: 51 },
+    centerGlowRgb: "251, 191, 36",
+    multiSelect: true,
+    heroTopPct: 5.0,
+    heroMaxWidthCqw: 45,
+    options: [
+      {
+        id: "ai-value-discovery",
+        labelLines: [
+          "Discover where",
+          "AI can create value",
+          "for my business",
+        ],
+        fullLabel: "Discover where AI can create value for my business",
+        badgeTone: "purple",
+        icon: "ai-chip",
+        description:
+          "Identify high-ROI, practical AI opportunities tailored to your workflows, customer journeys, and data assets.",
+        deliverables: [
+          "AI Opportunity & ROI Matrix",
+          "Data Readiness Assessment",
+          "Prioritized Pilot Blueprint",
+        ],
+        pillBox: { left: 20.4, top: 20.1, width: 22.7, height: 11.1 },
+        buildingBox: { x: 18.8, y: 31.2, width: 23.6, height: 16.8 },
+        pathFromCenter: "M 50 51 Q 40 44 30.6 39.5",
+        glowRgb: "139, 92, 246",
+      },
+      {
+        id: "right-technologies",
+        labelLines: [
+          "Understand which",
+          "technologies and",
+          "solutions are right for me",
+        ],
+        fullLabel:
+          "Understand which technologies and solutions are right for me",
+        badgeTone: "pink",
+        icon: "layers",
+        description:
+          "Cut through vendor noise with objective build-vs-buy evaluations, stack recommendations, and total cost clarity.",
+        deliverables: [
+          "Unbiased Tech Stack Recommendation",
+          "Build vs. Buy Decision Framework",
+          "Vendor & Platform Shortlist",
+        ],
+        pillBox: { left: 57.7, top: 20.1, width: 24.0, height: 11.1 },
+        buildingBox: { x: 55.5, y: 31.2, width: 24.5, height: 16.8 },
+        pathFromCenter: "M 50 51 Q 60 44 68 39.5",
+        glowRgb: "236, 72, 153",
+      },
+      {
+        id: "digital-transformation",
+        labelLines: [
+          "Identify opportunities",
+          "for digital",
+          "transformation",
+        ],
+        fullLabel: "Identify opportunities for digital transformation",
+        badgeTone: "green",
+        icon: "trend-up",
+        description:
+          "Uncover legacy friction points and modernize core processes to boost agility, customer speed, and competitiveness.",
+        deliverables: [
+          "Digital Maturity Assessment",
+          "Quick-Win Modernization Backlog",
+          "Change Readiness Plan",
+        ],
+        pillBox: { left: 3.6, top: 40.7, width: 23.5, height: 11.1 },
+        buildingBox: { x: 3.0, y: 51.6, width: 26.5, height: 18.2 },
+        pathFromCenter: "M 50 51 Q 33 54 17 59.5",
+        glowRgb: "34, 197, 94",
+      },
+      {
+        id: "transformation-roadmap",
+        labelLines: [
+          "Develop a business",
+          "and technology",
+          "transformation roadmap",
+        ],
+        fullLabel: "Develop a business and technology transformation roadmap",
+        badgeTone: "blue",
+        icon: "route",
+        description:
+          "Turn strategic goals into a clear phased execution plan with milestones, owners, dependencies, and measurable KPIs.",
+        deliverables: [
+          "12–24 Month Phased Roadmap",
+          "Architecture & Integration Plan",
+          "Executive Governance KPIs",
+        ],
+        pillBox: { left: 73.1, top: 40.7, width: 24.8, height: 11.1 },
+        buildingBox: { x: 69.5, y: 51.6, width: 27.0, height: 18.2 },
+        pathFromCenter: "M 50 51 Q 67 54 83 59.5",
+        glowRgb: "37, 99, 235",
+      },
+      {
+        id: "evaluate-existing-systems",
+        labelLines: [
+          "Evaluate whether my",
+          "existing systems and",
+          "applications meet my needs",
+        ],
+        fullLabel:
+          "Evaluate whether my existing systems and applications meet my needs",
+        badgeTone: "orange",
+        icon: "monitor-check",
+        description:
+          "Audit your current software landscape for security, scalability, redundancy, integration gaps, and hidden licensing waste.",
+        deliverables: [
+          "Application Portfolio Audit",
+          "Gap, Risk & Redundancy Report",
+          "Upgrade vs. Replace Guidance",
+        ],
+        pillBox: { left: 13.9, top: 64.7, width: 26.9, height: 11.4 },
+        buildingBox: { x: 13.5, y: 75.8, width: 30.0, height: 18.0 },
+        pathFromCenter: "M 50 51 Q 39 67 28 82.5",
+        glowRgb: "249, 115, 22",
+      },
+      {
+        id: "prioritise-investments",
+        labelLines: [
+          "Assess and prioritise",
+          "future technology",
+          "investments",
+        ],
+        fullLabel: "Assess and prioritise future technology investments",
+        badgeTone: "blue",
+        icon: "coins",
+        description:
+          "Sequence budgets where they deliver maximum business impact with risk-adjusted ROI models and investment phasing.",
+        deliverables: [
+          "CapEx / OpEx Value Prioritization",
+          "ROI & Payback Scenario Model",
+          "Executive Budget Allocation Plan",
+        ],
+        pillBox: { left: 61.7, top: 64.7, width: 24.6, height: 11.4 },
+        buildingBox: { x: 56.5, y: 75.8, width: 29.5, height: 18.0 },
+        pathFromCenter: "M 50 51 Q 61 67 71.5 82.5",
+        glowRgb: "37, 99, 235",
+      },
+    ],
+  },
+
+  "something-isnt-working": {
+    slug: "something-isnt-working",
+    headerIcon: "alert-gear",
+    title: "Something isn't working",
+    subtitleLines: [
+      "I know something is wrong, but need help identifying",
+      "what needs to change.",
+    ],
+    imageSrc: "/images/sd-fix-hd.webp?v=3",
+    imageAlt: "Something Isn't Working — Interactive 3D Diagnostics Campus",
+    centerLabel: "Something isn't working",
+    centerPoint: { x: 50, y: 50 },
+    centerGlowRgb: "249, 115, 22",
+    multiSelect: true,
+    heroTopPct: 5.0,
+    heroMaxWidthCqw: 40,
+    options: [
+      {
+        id: "holding-business-back",
+        labelLines: [
+          "Identify what's",
+          "holding my business",
+          "back",
+        ],
+        fullLabel: "Identify what's holding my business back",
+        badgeTone: "amber",
+        icon: "search",
+        description:
+          "Run a focused diagnostic across systems, workflows, and delivery bottlenecks to surface your highest-impact constraints.",
+        deliverables: [
+          "End-to-End Diagnostic Audit",
+          "Constraint Impact Ranking",
+          "Immediate Fix Action Plan",
+        ],
+        pillBox: { left: 21.0, top: 20.5, width: 21.4, height: 11.2 },
+        buildingBox: { x: 18.8, y: 31.4, width: 23.5, height: 16.5 },
+        pathFromCenter: "M 50 50 Q 40 43 30.8 39",
+        glowRgb: "245, 158, 11",
+      },
+      {
+        id: "operational-gaps",
+        labelLines: [
+          "Identify gaps in",
+          "how my business",
+          "operates",
+        ],
+        fullLabel: "Identify gaps in how my business operates",
+        badgeTone: "purple",
+        icon: "layers",
+        description:
+          "Pinpoint broken handoffs, manual shadow processes, and disconnected tooling slowing down day-to-day execution.",
+        deliverables: [
+          "Process Flow & Handoff Mapping",
+          "Tooling & Control Gap Matrix",
+          "Target Operating Model Design",
+        ],
+        pillBox: { left: 59.1, top: 20.5, width: 21.2, height: 11.2 },
+        buildingBox: { x: 56.0, y: 31.4, width: 24.0, height: 16.5 },
+        pathFromCenter: "M 50 50 Q 60 43 68 39",
+        glowRgb: "139, 92, 246",
+      },
+      {
+        id: "root-cause-problems",
+        labelLines: [
+          "Find the root cause",
+          "of recurring",
+          "problems",
+        ],
+        fullLabel: "Find the root cause of recurring problems",
+        badgeTone: "red",
+        icon: "target",
+        description:
+          "Stop firefighting symptoms by tracing recurring incidents, defects, and delays down to their architectural root cause.",
+        deliverables: [
+          "Root-Cause & Incident Analysis",
+          "Reliability & Telemetry Hardening",
+          "Preventive Remediation Plan",
+        ],
+        pillBox: { left: 4.5, top: 40.5, width: 21.4, height: 11.2 },
+        buildingBox: { x: 3.0, y: 51.4, width: 28.0, height: 18.2 },
+        pathFromCenter: "M 50 50 Q 33 54 17 59.5",
+        glowRgb: "239, 68, 68",
+      },
+      {
+        id: "customer-satisfaction",
+        labelLines: [
+          "Discover what's",
+          "affecting customer",
+          "satisfaction",
+        ],
+        fullLabel: "Discover what's affecting customer satisfaction",
+        badgeTone: "orange",
+        icon: "users-star",
+        description:
+          "Diagnose service friction, drop-off points, and slow response cycles eroding CSAT, NPS, and repeat retention.",
+        deliverables: [
+          "Customer Journey Friction Audit",
+          "Support & SLA Bottleneck Analysis",
+          "Experience Recovery Sprint Plan",
+        ],
+        pillBox: { left: 75.1, top: 40.5, width: 21.8, height: 11.2 },
+        buildingBox: { x: 70.0, y: 51.4, width: 27.0, height: 18.0 },
+        pathFromCenter: "M 50 50 Q 67 54 83.5 59.5",
+        glowRgb: "249, 115, 22",
+      },
+      {
+        id: "expected-results",
+        labelLines: [
+          "Understand why",
+          "expected results",
+          "aren't being achieved",
+        ],
+        fullLabel: "Understand why expected results aren't being achieved",
+        badgeTone: "rose",
+        icon: "bar-x",
+        description:
+          "Bridge the gap between strategy and execution by identifying misaligned KPIs, data blind spots, and adoption blockers.",
+        deliverables: [
+          "Performance Variance Deep Dive",
+          "Adoption & Execution Audit",
+          "Corrective KPI Governance Plan",
+        ],
+        pillBox: { left: 16.0, top: 64.7, width: 24.0, height: 11.5 },
+        buildingBox: { x: 14.0, y: 75.8, width: 30.0, height: 18.0 },
+        pathFromCenter: "M 50 50 Q 39 67 28 82.5",
+        glowRgb: "244, 63, 94",
+      },
+      {
+        id: "improve-performance",
+        labelLines: [
+          "Find opportunities",
+          "to improve",
+          "business performance",
+        ],
+        fullLabel: "Find opportunities to improve business performance",
+        badgeTone: "rose",
+        icon: "trend-up",
+        description:
+          "Convert diagnostic findings into a prioritized turnaround roadmap combining automation, refactoring, and analytics.",
+        deliverables: [
+          "Performance Turnaround Roadmap",
+          "Cost & Efficiency Optimization Plan",
+          "Measurable 90-Day Impact Targets",
+        ],
+        pillBox: { left: 60.8, top: 64.7, width: 24.4, height: 11.5 },
+        buildingBox: { x: 56.5, y: 75.8, width: 29.0, height: 18.0 },
+        pathFromCenter: "M 50 50 Q 61 67 71.5 82.5",
+        glowRgb: "244, 63, 94",
       },
     ],
   },

@@ -17,9 +17,13 @@ import {
   Layers,
   Lightbulb,
   Link2,
+  MonitorCheck,
   Package,
   Rocket,
+  Route,
+  Search,
   Settings,
+  Star,
   Target,
   TrendingUp,
   TriangleAlert,
@@ -55,6 +59,10 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
     "bg-[linear-gradient(145deg,#4ade80_0%,#16a34a_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_12px_rgba(22,163,74,0.32)]",
   red:
     "bg-[linear-gradient(145deg,#f87171_0%,#dc2626_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_12px_rgba(220,38,38,0.34)]",
+  pink:
+    "bg-[linear-gradient(145deg,#ec4899_0%,#be185d_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_12px_rgba(190,24,93,0.34)]",
+  rose:
+    "bg-[linear-gradient(145deg,#f43f5e_0%,#be123c_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_12px_rgba(190,18,60,0.34)]",
 };
 
 function renderIcon(icon: SubIconType, className: string) {
@@ -117,6 +125,21 @@ function renderIcon(icon: SubIconType, className: string) {
       return <Lightbulb {...props} />;
     case "headset":
       return <Headphones {...props} />;
+    case "route":
+      return <Route {...props} />;
+    case "monitor-check":
+      return <MonitorCheck {...props} />;
+    case "search":
+      return <Search {...props} />;
+    case "users-star":
+      return (
+        <span className={`relative inline-flex items-center justify-center ${className}`}>
+          <Users className="h-full w-full" strokeWidth={2.0} />
+          <Star className="absolute -right-[22%] -top-[14%] h-[44%] w-[44%] fill-current" strokeWidth={1.6} />
+        </span>
+      );
+    case "bar-x":
+      return <BarChart3 {...props} />;
   }
 }
 
