@@ -89,29 +89,44 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
                     onMouseEnter={() => setOpenDropdown(item.id)}
                     onMouseLeave={() => setOpenDropdown(null)}
                   >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenDropdown(isOpen ? null : item.id)
-                      }
-                      aria-expanded={isOpen}
-                      className={`inline-flex h-[56px] items-center gap-1.5 text-[14px] font-medium transition-colors ${
-                        isActive || isOpen
-                          ? "text-[#0d7377]"
-                          : "text-[#1e293b] hover:text-[#0d7377]"
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          isOpen ? "rotate-180 text-[#0d7377]" : "text-slate-500"
+                    <div className="inline-flex h-[56px] items-center gap-1">
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpenDropdown(null)}
+                        className={`relative inline-flex h-[56px] items-center text-[14px] font-medium transition-colors ${
+                          isActive || isOpen
+                            ? "font-semibold text-[#0d7377]"
+                            : "text-[#1e293b] hover:text-[#0d7377]"
                         }`}
-                      />
-                    </button>
+                      >
+                        <span>{item.label}</span>
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#0d7377] via-[#14b8a6] to-[#0d7377] shadow-[0_0_8px_rgba(20,184,166,0.5)]"
+                          />
+                        )}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenDropdown(isOpen ? null : item.id)
+                        }
+                        aria-label={`Toggle ${item.label} menu`}
+                        aria-expanded={isOpen}
+                        className="inline-flex h-6 w-5 items-center justify-center rounded text-slate-500 transition-colors hover:text-[#0d7377]"
+                      >
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            isOpen ? "rotate-180 text-[#0d7377]" : ""
+                          }`}
+                        />
+                      </button>
+                    </div>
 
                     {isOpen && item.dropdown && (
-                      <div className="absolute left-0 top-full z-50 w-[340px] pt-1">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_20px_48px_-12px_rgba(11,25,44,0.18)]">
+                      <div className="absolute left-0 top-full z-50 w-[360px] pt-1">
+                        <div className="max-h-[75vh] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_20px_48px_-12px_rgba(11,25,44,0.18)]">
                           {item.dropdown.map((sub) => (
                             <Link
                               key={sub.title}
