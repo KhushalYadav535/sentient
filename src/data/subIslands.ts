@@ -86,10 +86,7 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
     slug: "i-have-an-idea",
     headerIcon: "idea",
     title: "I have an idea",
-    subtitleLines: [
-      "Select what you want to achieve with your idea.",
-      "You can choose multiple.",
-    ],
+    subtitleLines: ["Select what you want to achieve with your idea."],
     imageSrc: "/images/sd-idea-hd.webp?v=3",
     imageAlt: "My Idea — Interactive 3D Innovation Campus",
     centerLabel: "My Idea",
@@ -558,10 +555,7 @@ export const SUB_ISLANDS: Record<string, SubIslandConfig> = {
     slug: "grow-my-business",
     headerIcon: "control",
     title: "I want to grow my business",
-    subtitleLines: [
-      "Select the business outcomes that matter to you.",
-      "You can choose multiple.",
-    ],
+    subtitleLines: ["Select the business outcomes that matter to you."],
     imageSrc: "/images/sd-grow-hd.webp?v=3",
     imageAlt: "Grow My Business — Interactive 3D Growth Campus",
     centerLabel: "Grow My Business",

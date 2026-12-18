@@ -23,13 +23,13 @@ export function resolveSelectedOptions(
   outcomeIds: string[]
 ): SubIslandOption[] {
   if (outcomeIds.length === 0) {
-    return subIsland.options.slice(0, 3);
+    return subIsland.options.slice(0, 1);
   }
   const byId = new Map(subIsland.options.map((o) => [o.id, o]));
   const matched = outcomeIds
     .map((id) => byId.get(id))
     .filter((o): o is SubIslandOption => Boolean(o));
-  return matched.length > 0 ? matched : subIsland.options.slice(0, 3);
+  return matched.length > 0 ? matched : subIsland.options.slice(0, 1);
 }
 
 export function saveStoredOutcomes(slug: string, ids: string[]): void {

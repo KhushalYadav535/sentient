@@ -2,11 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   Compass,
   Lightbulb,
   OctagonAlert,
@@ -43,7 +41,6 @@ function renderHeaderIcon(type: HeaderIconType, className: string) {
 }
 
 export function SubIslandExperience({ config }: SubIslandExperienceProps) {
-  const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
@@ -67,17 +64,18 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
     }
   }, [config]);
 
+  const warmTalkImage = useCallback(() => {
+    if (warmedTalkRef.current || typeof window === "undefined") return;
+    warmedTalkRef.current = true;
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = "/images/sd-lounge-hd.webp?v=2";
+  }, []);
+
   useEffect(() => {
-    if (selectedIds.length === 0) return;
-    saveStoredOutcomes(config.slug, selectedIds);
-    router.prefetch(`/explore/${config.slug}/talk`);
-    if (!warmedTalkRef.current) {
-      warmedTalkRef.current = true;
-      const img = new window.Image();
-      img.decoding = "async";
-      img.src = "/images/sd-lounge-hd.webp?v=2";
-    }
-  }, [config.slug, router, selectedIds]);
+    const timer = window.setTimeout(warmTalkImage, 400);
+    return () => window.clearTimeout(timer);
+  }, [warmTalkImage]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -123,43 +121,16 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
     setHoveredId(null);
   }, []);
 
-  const toggleOption = useCallback(
-    (id: string) => {
-      setSelectedIds((prev) => {
-        const next = prev.includes(id)
-          ? prev.filter((item) => item !== id)
-          : [...prev, id];
-        saveStoredOutcomes(config.slug, next);
-        return next;
-      });
-    },
+  const getOptionTalkHref = useCallback(
+    (optionId: string) =>
+      `/explore/${config.slug}/talk?outcomes=${encodeURIComponent(optionId)}`,
     [config.slug]
   );
-
-  const handleSelectAllToggle = useCallback(() => {
-    setSelectedIds((prev) => {
-      const next =
-        prev.length === config.options.length
-          ? []
-          : config.options.map((o) => o.id);
-      saveStoredOutcomes(config.slug, next);
-      return next;
-    });
-  }, [config.options, config.slug]);
-
-  const talkHref = useMemo(() => {
-    const query = selectedIds.join(",");
-    return query
-      ? `/explore/${config.slug}/talk?outcomes=${encodeURIComponent(query)}`
-      : `/explore/${config.slug}/talk`;
-  }, [config.slug, selectedIds]);
 
   const hoveredOption = useMemo<SubIslandOption | null>(
     () => config.options.find((opt) => opt.id === hoveredId) ?? null,
     [config.options, hoveredId]
   );
-
-  const allSelected = selectedIds.length === config.options.length;
 
   const anchorY =
     config.slug === "i-have-an-idea"
@@ -283,24 +254,32 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
               })}
             </svg>
 
-            {/* Clickable Glass Pavilion Building Hitboxes */}
+            {/* Clickable Glass Pavilion Building Hitboxes -> Direct to Talk to SD */}
             {config.options.map((opt) => {
               const isSelected = selectedIds.includes(opt.id);
               const isHovered = hoveredId === opt.id;
               return (
-                <button
+                <Link
                   key={`bldg-${opt.id}`}
-                  type="button"
-                  onClick={() => toggleOption(opt.id)}
-                  onMouseEnter={() => setHoveredId(opt.id)}
+                  href={getOptionTalkHref(opt.id)}
+                  prefetch
+                  draggable={false}
+                  onClick={() => saveStoredOutcomes(config.slug, [opt.id])}
+                  onMouseEnter={() => {
+                    setHoveredId(opt.id);
+                    warmTalkImage();
+                  }}
                   onMouseLeave={() =>
                     setHoveredId((curr) => (curr === opt.id ? null : curr))
                   }
-                  onFocus={() => setHoveredId(opt.id)}
+                  onFocus={() => {
+                    setHoveredId(opt.id);
+                    warmTalkImage();
+                  }}
                   onBlur={() =>
                     setHoveredId((curr) => (curr === opt.id ? null : curr))
                   }
-                  aria-pressed={isSelected}
+                  onTouchStart={warmTalkImage}
                   aria-label={opt.fullLabel}
                   style={{
                     left: `${opt.buildingBox.x}%`,
@@ -323,30 +302,38 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                   className="absolute z-10 cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d7377]"
                 >
                   <span className="sr-only">{opt.fullLabel}</span>
-                </button>
+                </Link>
               );
             })}
 
-            {/* Pixel-Locked Opaque Ceramic-White Interactive Pill Cards */}
+            {/* Pixel-Locked Opaque Ceramic-White Interactive Pill Cards -> Direct to Talk to SD */}
             {config.options.map((opt) => {
               const isSelected = selectedIds.includes(opt.id);
               const isHovered = hoveredId === opt.id;
               const compact = opt.labelLines.length >= 3;
 
               return (
-                <button
+                <Link
                   key={`pill-${opt.id}`}
-                  type="button"
-                  onClick={() => toggleOption(opt.id)}
-                  onMouseEnter={() => setHoveredId(opt.id)}
+                  href={getOptionTalkHref(opt.id)}
+                  prefetch
+                  draggable={false}
+                  onClick={() => saveStoredOutcomes(config.slug, [opt.id])}
+                  onMouseEnter={() => {
+                    setHoveredId(opt.id);
+                    warmTalkImage();
+                  }}
                   onMouseLeave={() =>
                     setHoveredId((curr) => (curr === opt.id ? null : curr))
                   }
-                  onFocus={() => setHoveredId(opt.id)}
+                  onFocus={() => {
+                    setHoveredId(opt.id);
+                    warmTalkImage();
+                  }}
                   onBlur={() =>
                     setHoveredId((curr) => (curr === opt.id ? null : curr))
                   }
-                  aria-pressed={isSelected}
+                  onTouchStart={warmTalkImage}
                   style={{
                     left: `${opt.pillBox.left}%`,
                     top: `${opt.pillBox.top}%`,
@@ -391,22 +378,13 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                     </span>
                   </div>
 
-                  {isSelected ? (
-                    <span
-                      style={{ backgroundColor: `rgb(${opt.glowRgb})` }}
-                      className="relative inline-flex h-[clamp(18px,1.65cqw,26px)] w-[clamp(18px,1.65cqw,26px)] shrink-0 items-center justify-center rounded-full text-white shadow-sm"
-                    >
-                      <Check className="h-[62%] w-[62%]" strokeWidth={3} />
-                    </span>
-                  ) : (
-                    <ArrowRight
-                      strokeWidth={2.2}
-                      className={`relative h-[clamp(12px,1.08cqw,17px)] w-[clamp(12px,1.08cqw,17px)] shrink-0 text-[#0f172a] transition-transform duration-200 ${
-                        isHovered ? "translate-x-0.5 text-[#0d7377]" : ""
-                      }`}
-                    />
-                  )}
-                </button>
+                  <ArrowRight
+                    strokeWidth={2.25}
+                    className={`relative h-[clamp(12px,1.08cqw,17px)] w-[clamp(12px,1.08cqw,17px)] shrink-0 text-[#0f172a] transition-transform duration-200 ${
+                      isHovered ? "translate-x-0.5 text-[#0d7377]" : ""
+                    }`}
+                  />
+                </Link>
               );
             })}
           </div>
@@ -476,46 +454,9 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
             <span>All Islands</span>
           </Link>
 
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/95 bg-white/94 p-1.5 pl-3.5 shadow-[0_18px_40px_-8px_rgba(11,25,44,0.3)] backdrop-blur-xl">
-            {selectedIds.length === 0 ? (
-              <div className="flex items-center gap-2.5">
-                <Sparkles className="h-3.5 w-3.5 text-[#0d7377]" />
-                <span className="text-[12px] font-semibold text-slate-600">
-                  Click any pavilion or card
-                </span>
-                <button
-                  type="button"
-                  onClick={handleSelectAllToggle}
-                  className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-[#0b192c] transition-colors hover:bg-[#0d7377]/12 hover:text-[#0d7377]"
-                >
-                  Select All
-                </button>
-              </div>
-            ) : (
-              <>
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#0d7377] to-[#14b8a6] px-2 text-[11.5px] font-extrabold text-white shadow-sm">
-                  {selectedIds.length}
-                </span>
-                <span className="text-[12.5px] font-bold text-[#0b192c]">
-                  {selectedIds.length === 1 ? "goal selected" : "goals selected"}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleSelectAllToggle}
-                  className="rounded-full px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0b192c]"
-                >
-                  {allSelected ? "Clear All" : "Select All"}
-                </button>
-                <Link
-                  href={talkHref}
-                  prefetch
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0d6e71] to-[#10898d] px-4 py-1.5 text-[12.5px] font-bold text-white shadow-[0_6px_18px_-4px_rgba(13,115,119,0.5)] transition-all hover:from-[#095557] hover:to-[#0d7174] active:scale-[0.98]"
-                >
-                  <span>Continue with SD</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </>
-            )}
+          <div className="pointer-events-none flex items-center gap-2 rounded-full border border-white/90 bg-white/90 px-3.5 py-1.5 text-[12px] font-semibold text-slate-600 shadow-[0_10px_28px_-6px_rgba(11,25,44,0.2)] backdrop-blur-xl">
+            <Sparkles className="h-3.5 w-3.5 text-[#0d7377]" />
+            <span>Click any option to continue</span>
           </div>
         </div>
       </div>
@@ -523,7 +464,7 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
       {/* =====================================================================
           MOBILE & SMALL TABLET EXPERIENCE (< md)
          ===================================================================== */}
-      <div className="block bg-gradient-to-b from-[#eff7fe] to-[#f4f9fe] pb-24 md:hidden">
+      <div className="block bg-gradient-to-b from-[#eff7fe] to-[#f4f9fe] pb-10 md:hidden">
         <div className="px-4 pb-3 pt-5">
           <Link
             href="/"
@@ -563,14 +504,16 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
           {config.options.map((opt) => {
             const isSelected = selectedIds.includes(opt.id);
             return (
-              <button
+              <Link
                 key={`m-${opt.id}`}
-                type="button"
-                onClick={() => toggleOption(opt.id)}
+                href={getOptionTalkHref(opt.id)}
+                prefetch
+                onClick={() => saveStoredOutcomes(config.slug, [opt.id])}
+                onTouchStart={warmTalkImage}
                 className={`flex items-center gap-3 rounded-2xl border bg-white p-3.5 text-left transition-all active:scale-[0.98] ${
                   isSelected
                     ? "border-[#0d7377] shadow-[0_10px_24px_-8px_rgba(13,115,119,0.3)] ring-1 ring-[#0d7377]/40"
-                    : "border-slate-200/80 shadow-sm"
+                    : "border-slate-200/80 shadow-sm hover:border-[#0d7377]/45"
                 }`}
               >
                 <SubIslandIconBadge
@@ -586,49 +529,12 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
                     {opt.description}
                   </p>
                 </div>
-                <span
-                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                    isSelected
-                      ? "border-[#0d7377] bg-[#0d7377] text-white"
-                      : "border-slate-300 bg-slate-50 text-slate-400"
-                  }`}
-                >
-                  {isSelected ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  ) : (
-                    <ArrowRight className="h-3 w-3" />
-                  )}
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0d7377]/10 text-[#0d7377]">
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </span>
-              </button>
+              </Link>
             );
           })}
-        </div>
-
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-bold text-[#0b192c]">
-              {selectedIds.length === 0
-                ? "Select one or more goals"
-                : `${selectedIds.length} ${
-                    selectedIds.length === 1 ? "goal" : "goals"
-                  } selected`}
-            </span>
-            {selectedIds.length === 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0d6e71] px-4 py-2 text-xs font-bold text-white opacity-45">
-                <span>Continue</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            ) : (
-              <Link
-                href={talkHref}
-                prefetch
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0d6e71] px-4 py-2 text-xs font-bold text-white shadow-sm"
-              >
-                <span>Continue</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-          </div>
         </div>
       </div>
     </section>

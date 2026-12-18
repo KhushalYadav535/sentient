@@ -68,8 +68,9 @@ export function TalkToSdExperience({
   subIsland,
 }: TalkToSdExperienceProps) {
   const [outcomeIds, setOutcomeIds] = useState<string[]>(() =>
-    subIsland.options.slice(0, 3).map((o) => o.id)
+    subIsland.options.slice(0, 1).map((o) => o.id)
   );
+  const [editingOutcomes, setEditingOutcomes] = useState(false);
   const [connectMode, setConnectMode] =
     useState<ConnectOptionId>("consultation");
   const [name, setName] = useState("");
@@ -108,6 +109,16 @@ export function TalkToSdExperience({
   const selectedConnect =
     CONNECT_OPTIONS.find((c) => c.id === connectMode) ?? CONNECT_OPTIONS[0];
 
+  function toggleInlineOutcome(id: string) {
+    setOutcomeIds((prev) => {
+      const exists = prev.includes(id);
+      if (exists && prev.length === 1) return prev;
+      const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
+      saveStoredOutcomes(subIsland.slug, next);
+      return next;
+    });
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitted(true);
@@ -116,17 +127,17 @@ export function TalkToSdExperience({
   return (
     <section
       aria-label="Talk to Sentient Digital"
-      className="relative flex min-h-full w-full flex-col overflow-y-auto overflow-x-hidden bg-[linear-gradient(125deg,#eaf4fe_0%,#e2eefd_46%,#f1ecfe_100%)] lg:h-full"
+      className="relative flex min-h-full w-full overflow-y-auto overflow-x-hidden bg-[linear-gradient(125deg,#eaf4fe_0%,#e2eefd_46%,#f1ecfe_100%)] lg:h-full"
     >
-      {/* Left Sentient Digital Lounge Scene (Desktop) */}
+      {/* Left Sentient Digital Lounge Column (non-overlapping flex sibling on xl+) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 hidden w-[32%] max-w-[460px] overflow-hidden xl:block"
+        className="pointer-events-none relative hidden shrink-0 overflow-hidden xl:block xl:w-[24.5%] xl:max-w-[370px]"
         style={{
           maskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%)",
+            "linear-gradient(to right, rgba(0,0,0,1) 86%, rgba(0,0,0,0) 100%)",
           WebkitMaskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%)",
+            "linear-gradient(to right, rgba(0,0,0,1) 86%, rgba(0,0,0,0) 100%)",
         }}
       >
         <img
@@ -134,12 +145,12 @@ export function TalkToSdExperience({
           alt=""
           draggable={false}
           decoding="sync"
-          className="h-full w-full object-cover object-left"
+          className="h-full w-full object-cover object-center"
         />
       </div>
 
       {/* Main Content Container */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 pb-6 pt-4 sm:px-6 lg:px-8 xl:pl-[24%]">
+      <div className="relative z-10 mx-auto flex min-w-0 w-full max-w-[1140px] flex-1 flex-col justify-center px-4 pb-6 pt-4 sm:px-6 lg:px-8 xl:pl-4 xl:pr-8">
         {/* Top 3-Step Journey Progress Bar */}
         <div className="flex justify-center">
           <JourneyStepper
@@ -156,7 +167,7 @@ export function TalkToSdExperience({
           {/* Left Column: Heading + Business Priorities + Connection Mode */}
           <div className="space-y-3.5 lg:col-span-6">
             <div>
-              <h1 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.03em] text-[#0b192c] sm:text-3xl xl:text-[36px]">
+              <h1 className="text-2xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[#0b192c] sm:text-[28px] xl:text-[30px] 2xl:text-[34px]">
                 Let&apos;s turn your priorities into{" "}
                 <span className="relative inline-block">
                   possibilities.
@@ -192,46 +203,94 @@ export function TalkToSdExperience({
                     Your Business Priorities
                   </h2>
                 </div>
-                <Link
-                  href={editHref}
-                  prefetch
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-xs font-bold text-[#0b192c] shadow-xs transition-colors hover:border-[#0d7377]/45 hover:bg-[#f0fafa] hover:text-[#0d7377]"
+                <button
+                  type="button"
+                  onClick={() => setEditingOutcomes((prev) => !prev)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-xs font-bold text-[#0b192c] shadow-xs transition-colors hover:border-[#0d7377]/45 hover:bg-[#f0fafa] hover:text-[#0d7377]"
                 >
-                  <Pencil className="h-3 w-3 text-[#0d7377]" />
-                  <span>Edit</span>
-                </Link>
+                  {editingOutcomes ? (
+                    <>
+                      <Check className="h-3 w-3 text-[#0d7377]" />
+                      <span>Done</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pencil className="h-3 w-3 text-[#0d7377]" />
+                      <span>Edit</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               <div className="mt-3 space-y-2.5">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                  <span className="w-36 shrink-0 text-xs font-semibold text-slate-500">
-                    Entry Point
-                  </span>
-                  <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200/85 bg-white px-2.5 py-1 shadow-xs">
-                    <IslandIconBadge type={island.iconType} size="sm" />
-                    <span className="text-xs font-bold text-[#0b192c]">
-                      {island.fullTitle}
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                    <span className="w-36 shrink-0 text-xs font-semibold text-slate-500">
+                      Entry Point
                     </span>
+                    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200/85 bg-white px-2.5 py-1 shadow-xs">
+                      <IslandIconBadge type={island.iconType} size="sm" />
+                      <span className="text-xs font-bold text-[#0b192c]">
+                        {island.fullTitle}
+                      </span>
+                    </div>
                   </div>
+                  {editingOutcomes && (
+                    <Link
+                      href="/"
+                      className="text-[11px] font-bold text-[#0d7377] hover:underline"
+                    >
+                      Change Entry Point
+                    </Link>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3">
                   <span className="w-36 shrink-0 pt-1 text-xs font-semibold text-slate-500">
-                    Desired Outcomes ({selectedOptions.length})
+                    {editingOutcomes
+                      ? `Select Outcomes (${selectedOptions.length})`
+                      : `Desired Outcomes (${selectedOptions.length})`}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {selectedOptions.map((opt) => (
-                      <span
-                        key={opt.id}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/85 bg-white px-2.5 py-1 text-xs font-bold text-[#0b192c] shadow-xs"
-                      >
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 shrink-0 text-[#0d9488]"
-                          strokeWidth={2.4}
-                        />
-                        <span>{opt.fullLabel}</span>
-                      </span>
-                    ))}
+                    {editingOutcomes
+                      ? subIsland.options.map((opt) => {
+                          const active = selectedOptions.some(
+                            (s) => s.id === opt.id
+                          );
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => toggleInlineOutcome(opt.id)}
+                              aria-pressed={active}
+                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${
+                                active
+                                  ? "border-[#0d7377] bg-emerald-50/70 text-[#0b192c] shadow-xs"
+                                  : "border-slate-200 bg-slate-50 text-slate-500 hover:border-[#0d7377]/45 hover:text-[#0b192c]"
+                              }`}
+                            >
+                              <CheckCircle2
+                                className={`h-3.5 w-3.5 shrink-0 ${
+                                  active ? "text-[#0d9488]" : "text-slate-300"
+                                }`}
+                                strokeWidth={2.4}
+                              />
+                              <span>{opt.fullLabel}</span>
+                            </button>
+                          );
+                        })
+                      : selectedOptions.map((opt) => (
+                          <span
+                            key={opt.id}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/85 bg-white px-2.5 py-1 text-xs font-bold text-[#0b192c] shadow-xs"
+                          >
+                            <CheckCircle2
+                              className="h-3.5 w-3.5 shrink-0 text-[#0d9488]"
+                              strokeWidth={2.4}
+                            />
+                            <span>{opt.fullLabel}</span>
+                          </span>
+                        ))}
                   </div>
                 </div>
               </div>
