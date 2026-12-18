@@ -69,7 +69,7 @@ export function SubIslandExperience({ config }: SubIslandExperienceProps) {
     warmedTalkRef.current = true;
     const img = new window.Image();
     img.decoding = "async";
-    img.src = "/images/sd-lounge-hd.webp?v=2";
+    img.src = "/images/sd-lounge-hd.webp?v=3";
   }, []);
 
   useEffect(() => {

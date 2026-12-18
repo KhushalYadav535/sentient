@@ -10,36 +10,15 @@ interface NavbarProps {
   activeNavId?: string;
 }
 
-export function SentientLogoMark({ className = "h-7 w-7" }: { className?: string }) {
+export function SentientLogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      className={className}
+    <img
+      src="/images/sd-logo.png?v=1"
+      alt=""
       aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="sd-logo-top" x1="8" y1="6" x2="32" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#38BDF8" />
-          <stop offset="55%" stopColor="#14B8A6" />
-          <stop offset="100%" stopColor="#0D7377" />
-        </linearGradient>
-        <linearGradient id="sd-logo-bot" x1="10" y1="18" x2="31" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0F4C5C" />
-          <stop offset="100%" stopColor="#0B192C" />
-        </linearGradient>
-      </defs>
-      {/* Upper curved teal-cyan ribbon of the 'S' */}
-      <path
-        d="M29.8 11.4c-3.2-3.4-8.8-4.5-13.6-2.5C11.4 10.9 8.7 15.1 10.2 18.8c1.1 2.7 4.2 3.8 8.3 4.3-2.9-1.4-4.1-3.1-3.3-5.2.9-2.3 4.1-3.8 7.8-3.4 2.6.3 4.6 1.5 5.9 2.9l1.8-4.6c-.3-.5-.6-.9-.9-1.4Z"
-        fill="url(#sd-logo-top)"
-      />
-      {/* Lower deep navy ribbon interlocking cleanly */}
-      <path
-        d="M10.2 28.6c3.2 3.4 8.8 4.5 13.6 2.5 4.8-2 7.5-6.2 6-9.9-1.1-2.7-4.2-3.8-8.3-4.3 2.9 1.4 4.1 3.1 3.3 5.2-.9 2.3-4.1 3.8-7.8 3.4-2.6-.3-4.6-1.5-5.9-2.9l-1.8 4.6c.3.5.6.9.9 1.4Z"
-        fill="url(#sd-logo-bot)"
-      />
-    </svg>
+      draggable={false}
+      className={`shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(11,25,44,0.18)] ${className}`}
+    />
   );
 }
 
@@ -86,7 +65,7 @@ export function Navbar({ activeNavId = "explore" }: NavbarProps) {
             href="/"
             className="group flex shrink-0 items-center gap-2.5 focus:outline-none"
           >
-            <SentientLogoMark className="h-7 w-7 transition-transform duration-200 group-hover:scale-105" />
+            <SentientLogoMark className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
             <span className="text-[17px] font-bold tracking-[-0.02em] text-[#0b192c] sm:text-[18px]">
               Sentient Digital
             </span>

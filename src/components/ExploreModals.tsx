@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Search, X } from "lucide-react";
 import { CENTER_HUB, ISLAND_ZONES } from "@/data/islands";
 import { IslandIconBadge } from "./IslandIconBadge";
+import { SentientLogoMark } from "./Navbar";
 
 interface ModalProps {
   open: boolean;
@@ -125,7 +126,7 @@ export function TalkToSdModal({ open, onClose }: ModalProps) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-wider text-[#0d7377]">
-              <span className="h-[2px] w-5 bg-[#0d7377]" />
+              <SentientLogoMark className="h-5 w-5" />
               Talk to Sentient Digital
             </div>
             <h2 className="mt-1.5 text-xl font-bold text-[#0b192c]">

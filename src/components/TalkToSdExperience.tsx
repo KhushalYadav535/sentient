@@ -141,7 +141,7 @@ export function TalkToSdExperience({
         }}
       >
         <img
-          src="/images/sd-lounge-hd.webp?v=2"
+          src="/images/sd-lounge-hd.webp?v=3"
           alt=""
           draggable={false}
           decoding="sync"

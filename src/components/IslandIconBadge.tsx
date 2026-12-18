@@ -14,7 +14,19 @@ export function IslandIconBadge({ type, size = "md" }: IslandIconBadgeProps) {
         ? "h-11 w-11 rounded-[12px]"
         : "h-9 w-9 xl:h-10 xl:w-10 rounded-[10px]";
 
-  const isTeal = type === "growth" || type === "sliders" || type === "hub";
+  if (type === "hub") {
+    return (
+      <img
+        src="/images/sd-logo.png?v=1"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={`shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(11,25,44,0.2)] ${sizeClasses}`}
+      />
+    );
+  }
+
+  const isTeal = type === "growth" || type === "sliders";
 
   const backgroundStyle = isTeal
     ? "bg-[radial-gradient(circle_at_35%_30%,#12797c_0%,#0a4752_60%,#072c38_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_3px_10px_rgba(9,53,69,0.28)]"
@@ -136,13 +148,6 @@ export function IslandIconBadge({ type, size = "md" }: IslandIconBadgeProps) {
             strokeLinejoin="round"
           />
           <circle cx="12" cy="12" r="1.2" fill="#7B5208" />
-        </svg>
-      )}
-
-      {type === "hub" && (
-        <svg viewBox="0 0 24 24" className="h-[58%] w-[58%]" fill="none">
-          <circle cx="12" cy="12" r="7.5" stroke="#5EEAD4" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="3" fill="#FDE047" />
         </svg>
       )}
     </span>

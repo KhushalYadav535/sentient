@@ -58,7 +58,7 @@ export function BusinessPrioritiesExperience({
   useEffect(() => {
     const img = new window.Image();
     img.decoding = "async";
-    img.src = "/images/sd-lounge-hd.webp?v=2";
+    img.src = "/images/sd-lounge-hd.webp?v=3";
   }, []);
 
   const selectedOptions = useMemo<SubIslandOption[]>(
