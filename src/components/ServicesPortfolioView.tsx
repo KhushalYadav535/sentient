@@ -40,7 +40,7 @@ export function ServicesPortfolioView() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center rounded-full bg-[#0d7377]/10 px-3 py-1 text-xs font-extrabold text-[#0d7377]">
-                    {svc.code} · {svc.tagline}
+                    {svc.tagline}
                   </span>
                 </div>
                 <h2 className="mt-3 text-xl font-extrabold tracking-tight text-[#0b192c]">
@@ -68,22 +68,6 @@ export function ServicesPortfolioView() {
                       </li>
                     ))}
                   </ul>
-                </div>
-
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Underlying Capabilities
-                  </h3>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {svc.underlyingCapabilities.map((cap) => (
-                      <span
-                        key={cap}
-                        className="rounded-full border border-[#0d7377]/20 bg-[#f0fafa] px-2.5 py-0.5 text-[11px] font-semibold text-[#0d7377]"
-                      >
-                        {cap}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </div>
             </div>
@@ -121,10 +105,7 @@ export function ServicesPortfolioView() {
               key={cap.id}
               className="rounded-2xl border border-slate-100 bg-[#f8fbfe] p-4"
             >
-              <span className="text-[11px] font-extrabold text-[#0d7377]">
-                {cap.number}
-              </span>
-              <h3 className="mt-1 text-sm font-extrabold text-[#0b192c]">
+              <h3 className="text-sm font-extrabold text-[#0b192c]">
                 {cap.title}
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
@@ -164,7 +145,7 @@ export function ServicesPortfolioView() {
                     : "border-slate-200 bg-slate-50 text-[#0b192c] hover:border-[#0d7377]/45 hover:bg-white"
                 }`}
               >
-                {ind.number}. {ind.title}
+                {ind.title}
               </button>
             );
           })}
@@ -255,10 +236,7 @@ export function ServicesPortfolioView() {
               key={tech.id}
               className="rounded-2xl border border-slate-100 bg-[#f8fbfe] p-4"
             >
-              <span className="text-[11px] font-extrabold text-[#0d7377]">
-                {tech.number}
-              </span>
-              <h3 className="mt-1 text-sm font-extrabold text-[#0b192c]">
+              <h3 className="text-sm font-extrabold text-[#0b192c]">
                 {tech.title}
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">

@@ -44,7 +44,7 @@ export default function InsightsPage() {
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0d7377]/10 px-3 py-1 text-xs font-extrabold text-[#0d7377]">
                     <BookOpen className="h-3.5 w-3.5" />
-                    Resource {res.number}
+                    Resource
                   </span>
                 </div>
                 <h2 className="mt-3 text-lg font-extrabold text-[#0b192c]">
@@ -95,10 +95,7 @@ export default function InsightsPage() {
                 href="/services#industries"
                 className="group rounded-2xl border border-slate-100 bg-[#f8fbfe] p-4 transition-all hover:border-[#0d7377]/35 hover:bg-white hover:shadow-md"
               >
-                <span className="text-[11px] font-extrabold text-[#0d7377]">
-                  {ind.number}
-                </span>
-                <h3 className="mt-1 text-sm font-extrabold text-[#0b192c] group-hover:text-[#0d7377]">
+                <h3 className="text-sm font-extrabold text-[#0b192c] group-hover:text-[#0d7377]">
                   {ind.title}
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">

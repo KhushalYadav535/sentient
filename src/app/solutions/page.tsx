@@ -50,9 +50,8 @@ export default function SolutionsPage() {
             <a
               key={`jump-${sol.id}`}
               href={`#${sol.id}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#0b192c] shadow-xs transition-all hover:border-[#0d7377]/45 hover:text-[#0d7377]"
+              className="inline-flex items-center rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#0b192c] shadow-xs transition-all hover:border-[#0d7377]/45 hover:text-[#0d7377]"
             >
-              <span className="text-[#0d7377]">{sol.number}</span>
               <span>{sol.title}</span>
             </a>
           ))}
@@ -70,7 +69,7 @@ export default function SolutionsPage() {
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0d7377]/10 px-3 py-1 text-xs font-extrabold text-[#0d7377]">
                     <Layers className="h-3.5 w-3.5" />
-                    Solution {sol.number}
+                    Business Solution
                   </span>
                   <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#0b192c] sm:text-2xl">
                     {sol.title}

@@ -100,17 +100,17 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/services",
     dropdown: [
       {
-        title: "01 · AI Advisory",
+        title: "AI Advisory",
         description: "Think & Strategise — AI strategy, readiness & transformation roadmaps",
         href: "/services#advisory",
       },
       {
-        title: "02 · AI Engineering",
+        title: "AI Engineering",
         description: "Design & Build — AI apps, agents, Voice AI, LLMs & RAG platforms",
         href: "/services#engineering",
       },
       {
-        title: "03 · AI Automation",
+        title: "AI Automation",
         description: "Automate & Optimise — Intelligent workflows & enterprise orchestration",
         href: "/services#automation",
       },
